@@ -22,5 +22,7 @@ namespace TeaHouse.Domain.Entities
         [Column("price")]
         public decimal Price { get; set; }
 
+        public virtual Product Product { get; set; }
+
     }
 }

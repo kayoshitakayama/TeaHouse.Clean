@@ -54,7 +54,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Width="220" Height="330" Margin="10" Padding="10" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1" CornerRadius="8" Background="White">
+                                <Border Width="220" Height="340" Margin="10" Padding="10" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1" CornerRadius="8" Background="White">
                                     <Border.InputBindings>
                                         <MouseBinding MouseAction="LeftClick" 
                                                       Command="{Binding DataContext.OpenProductDetailsCommand, RelativeSource={RelativeSource AncestorType=Window}}" 
@@ -88,7 +88,7 @@
                                             <Run Text="{Binding AvailableQuantity, Mode=OneWay}"/>
                                         </TextBlock>
 
-                                        <TextBlock Grid.Row="3" Text="{Binding Price, StringFormat={}{0:N2} ₽}" 
+                                        <TextBlock Grid.Row="3" Text="{Binding SalePrice, StringFormat={}{0:N2} ₽}" 
                                                    Foreground="{StaticResource DarkGreenBrush}" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
 
                                         <!-- Надпись "В корзине: X шт." -->
@@ -149,7 +149,7 @@
                                             <Image Source="{Binding ImagePath}" Stretch="UniformToFill"/>
                                         </Border>
                                         <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextDarkBrush}" TextWrapping="Wrap"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding Price, StringFormat={}{0:N2} ₽}" VerticalAlignment="Center" Foreground="{StaticResource DarkGreenBrush}"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding SalePrice, StringFormat={}{0:N2} ₽}" VerticalAlignment="Center" Foreground="{StaticResource DarkGreenBrush}"/>
                                         <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                                             <Button Content="+" Style="{StaticResource QtyButtonStyle}" Command="{Binding DataContext.AddToCartCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
                                             <TextBlock Text="{Binding Quantity}" Width="40" TextAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}"/>

@@ -3,7 +3,6 @@ using System.Runtime.CompilerServices;
 
 namespace TeaHouse.Interfaces.DTO
 {
-    // Добавляем INotifyPropertyChanged, так как WPF ругается на PropertyChanged
     public class CartItemDto : INotifyPropertyChanged
     {
         public int ProductId { get; set; }
@@ -17,11 +16,11 @@ namespace TeaHouse.Interfaces.DTO
             set { _name = value; OnPropertyChanged(); }
         }
 
-        private decimal _price;
-        public decimal Price
+        private decimal _salePrice;
+        public decimal SalePrice
         {
-            get => _price;
-            set { _price = value; OnPropertyChanged(); }
+            get => _salePrice;
+            set { _salePrice = value; OnPropertyChanged(); }
         }
 
         private int _quantity;
@@ -31,7 +30,7 @@ namespace TeaHouse.Interfaces.DTO
             set { _quantity = value; OnPropertyChanged(); OnPropertyChanged(nameof(Total)); }
         }
 
-        public decimal Total => Price * Quantity;
+        public decimal Total => SalePrice * Quantity;
 
         public event PropertyChangedEventHandler PropertyChanged;
         protected void OnPropertyChanged([CallerMemberName] string propertyName = null)

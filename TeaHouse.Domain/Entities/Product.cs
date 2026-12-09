@@ -18,8 +18,11 @@ namespace TeaHouse.Domain.Entities
         [Column("description")]
         public string Description { get; set; }
 
-        [Column("price")]
-        public decimal Price { get; set; }
+        [Column("purchase_price")]
+        public decimal PurchasePrice { get; set; }
+
+        [Column("sale_price")]
+        public decimal SalePrice { get; set; }
 
         [Column("stock_quantity")]
         public int StockQuantity { get; set; }

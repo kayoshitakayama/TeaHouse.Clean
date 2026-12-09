@@ -1,5 +1,4 @@
-﻿// ==================== ProductEditWindow.xaml.cs ====================
-using System;
+﻿using System;
 using System.Windows;
 using TeaHouse.Interfaces.DTO;
 
@@ -13,7 +12,6 @@ namespace TeaHouse.PL
         {
             InitializeComponent();
 
-            // В XAML есть cmbCategory — просто скрываем, т.к. категорий больше нет
             if (cmbCategory != null)
                 cmbCategory.Visibility = Visibility.Collapsed;
 
@@ -23,7 +21,7 @@ namespace TeaHouse.PL
                 EditDto = product;
 
                 txtTitle.Text = product.Name;
-                txtPrice.Text = product.Price.ToString("0.00");
+                txtPrice.Text = product.SalePrice.ToString("0.00");
                 txtStock.Text = product.StockQuantity.ToString();
             }
             else
@@ -57,7 +55,7 @@ namespace TeaHouse.PL
             }
 
             EditDto.Name = txtTitle.Text.Trim();
-            EditDto.Price = price;
+            EditDto.SalePrice = price;
             EditDto.StockQuantity = stock;
             EditDto.IsActive = true;
 

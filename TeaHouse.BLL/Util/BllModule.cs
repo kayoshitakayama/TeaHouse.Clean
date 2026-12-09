@@ -1,8 +1,8 @@
 ﻿using Ninject;
 using Ninject.Modules;
-using TeaHouse.BLL.Factories;
+using TeaHouse.DAL;
 using TeaHouse.Interfaces;
-using TeaHouse.Interfaces.Factories;
+using System.Configuration;
 
 namespace TeaHouse.BLL.Util
 {
@@ -10,13 +10,12 @@ namespace TeaHouse.BLL.Util
     {
         public override void Load()
         {
-            // Добавьте эту строку, чтобы Ninject знал, что использовать для IUnitOfWorkFactory
-            Bind<IUnitOfWorkFactory>().To<UnitOfWorkFactory>();
+            Bind<TeaHouseDbContext>().ToSelf().WithConstructorArgument(
+                "connectionString",
+                ConfigurationManager.ConnectionStrings["TeaHouseDbConnection"].ConnectionString
+            );
 
-            // Ваша существующая привязка для IUnitOfWork
-            Bind<IUnitOfWork>().ToMethod(ctx =>
-                ctx.Kernel.Get<IUnitOfWorkFactory>().Create()
-            ).InTransientScope();
+            Bind<IUnitOfWork>().To<UnitOfWork>().InTransientScope();
         }
     }
 }

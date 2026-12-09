@@ -27,7 +27,7 @@ namespace TeaHouse.BLL.Services
                     CategoryId = p.CategoryId,
                     Name = p.Name,
                     Description = p.Description,
-                    Price = p.Price,
+                    SalePrice = p.SalePrice,
                     StockQuantity = p.StockQuantity,
                     IsActive = p.IsActive,
                     ImagePath = p.ImagePath
@@ -46,7 +46,7 @@ namespace TeaHouse.BLL.Services
                 CategoryId = p.CategoryId,
                 Name = p.Name,
                 Description = p.Description,
-                Price = p.Price,
+                SalePrice = p.SalePrice,
                 StockQuantity = p.StockQuantity,
                 IsActive = p.IsActive,
                 ImagePath = p.ImagePath

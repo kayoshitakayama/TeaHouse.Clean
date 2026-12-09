@@ -40,7 +40,14 @@ namespace TeaHouse.PL.ViewModels
 
         public bool IsPeriodVisible => SelectedTable == "Заказы";
 
-        public bool IsTablesVisible { get; set; } = true;
+        private bool _isTablesVisible = true;
+        public bool IsTablesVisible
+        {
+            get => _isTablesVisible;
+            set { _isTablesVisible = value; OnPropertyChanged(); }
+        }
+
+        public ReportViewModel ReportVM { get; }
 
         private string _dateFrom;
         public string DateFrom
@@ -77,16 +84,35 @@ namespace TeaHouse.PL.ViewModels
         }
 
         public ICommand ShowTablesCommand { get; }
+        public ICommand ShowReportsCommand { get; }
 
         public AdminViewModel(IUnitOfWork uow)
         {
             _uow = uow;
-            ShowTablesCommand = new RelayCommand(_ => { IsTablesVisible = true; OnPropertyChanged(nameof(IsTablesVisible)); });
+
+            // Инициализация ViewModel отчётов
+            ReportVM = new ReportViewModel(uow);
+
+            // Команда переключения на таблицы
+            ShowTablesCommand = new RelayCommand(_ =>
+            {
+                IsTablesVisible = true;
+                ReportVM.IsReportListVisible = false; // Скрываем список отчётов при переходе
+                OnPropertyChanged(nameof(IsTablesVisible));
+            });
+
+            // Команда переключения на отчёты
+            ShowReportsCommand = new RelayCommand(_ =>
+            {
+                IsTablesVisible = false;
+                ReportVM.IsReportListVisible = true; // Показываем список отчётов
+                OnPropertyChanged(nameof(IsTablesVisible));
+            });
 
             // Устанавливаем значение ПОСЛЕ инициализации команд
             SelectedTable = "Пользователи";
 
-            // Принудительно загружаем данные (на случай, если сеттер не сработал)
+            // Принудительно загружаем данные
             LoadTableData();
         }
 
@@ -125,13 +151,11 @@ namespace TeaHouse.PL.ViewModels
                     case "Заказы":
                         var orders = _uow.Orders.GetAll().AsEnumerable();
 
-                        // Парсим даты из формата ДД.ММ.ГГ (или любого другого, который ввел пользователь)
                         DateTime fromDate;
                         DateTime toDate;
 
                         if (DateTime.TryParse(DateFrom, out fromDate))
                         {
-                            // Обнуляем время, чтобы захватить весь день
                             orders = orders.Where(o => o.CreatedAt.Date >= fromDate.Date);
                         }
 

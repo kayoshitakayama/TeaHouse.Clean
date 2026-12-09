@@ -1,0 +1,103 @@
+﻿<UserControl x:Class="TeaHouse.PL.Views.ReportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <Grid>
+        <!-- Список отчётов (видим, когда IsReportListVisible = true) -->
+        <ScrollViewer Visibility="{Binding IsReportListVisible, Converter={StaticResource BoolToVis}}">
+            <ItemsControl ItemsSource="{Binding AvailableReports}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="White" Margin="0,0,0,10" Padding="15" CornerRadius="5" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
+                            <Border.InputBindings>
+                                <MouseBinding MouseAction="LeftClick" Command="{Binding DataContext.OpenReportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                            </Border.InputBindings>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}"/>
+                                <TextBlock Text="{Binding Description}" FontSize="14" Foreground="Gray" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Содержимое отчёта (видимо, когда IsRevenueReportVisible = true) -->
+        <Grid Visibility="{Binding IsRevenueReportVisible, Converter={StaticResource BoolToVis}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Заголовок и кнопка "Назад" -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                <Button Content="← Назад" Width="80" Height="30" Command="{Binding BackToListCommand}" Background="{StaticResource SandBrush}" BorderThickness="0" Margin="0,0,15,0"/>
+                <TextBlock Text="Выручка за период" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Поля ввода периода и кнопки -->
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,20">
+                <TextBlock Text="Период с:" VerticalAlignment="Center" FontSize="16"/>
+                <TextBox Width="100" Height="30" Margin="5,0,15,0" Text="{Binding DateFrom, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Text="по:" VerticalAlignment="Center" FontSize="16"/>
+                <TextBox Width="100" Height="30" Margin="5,0,15,0" Text="{Binding DateTo, UpdateSourceTrigger=PropertyChanged}"/>
+                <Button Content="Рассчитать" Width="120" Height="30" Command="{Binding CalculateRevenueCommand}" Background="{StaticResource DarkGreenBrush}" Foreground="White" BorderThickness="0" Margin="0,0,15,0"/>
+                <Button Content="Экспортировать отчёт" Width="180" Height="30" Command="{Binding ExportCommand}" Background="Gray" Foreground="White" BorderThickness="0"/>
+            </StackPanel>
+
+            <!-- Текст результата -->
+            <TextBlock Grid.Row="2" Margin="0,0,0,20" TextWrapping="Wrap">
+                <Run Text="Выручка за период " FontSize="18" Foreground="{StaticResource TextDarkBrush}"/>
+                <Run Text="{Binding PeriodText}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource DarkGreenBrush}"/>
+                <Run Text=" составила " FontSize="18" Foreground="{StaticResource TextDarkBrush}"/>
+                <Run Text="{Binding TotalRevenue, StringFormat={}{0:N2} руб.}" FontSize="22" FontWeight="Bold" Foreground="#E74C3C"/>
+            </TextBlock>
+
+            <!-- Заглушка для графика и список заказов -->
+            <Grid Grid.Row="3">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="200"/>
+                    <!-- Место под график -->
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Заглушка для графика -->
+                <Border Background="White" CornerRadius="8" BorderBrush="Gray" BorderThickness="1" Margin="0,0,0,20">
+                    <TextBlock Text="Место для графика" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray" FontSize="16"/>
+                </Border>
+
+                <!-- Список заказов -->
+                <!-- Список отчётов (видим, когда IsReportListVisible = true) -->
+                <ScrollViewer Visibility="{Binding IsReportListVisible, Converter={StaticResource BoolToVis}}">
+                    <ItemsControl ItemsSource="{Binding AvailableReports}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <!-- Стиль строки как в корзине -->
+                                <Border Background="White" Margin="0,0,0,10" Padding="15" CornerRadius="5" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
+                                    <Border.InputBindings>
+                                        <MouseBinding MouseAction="LeftClick" 
+                                              Command="{Binding DataContext.OpenReportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                              CommandParameter="{Binding}"/>
+                                    </Border.InputBindings>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}"/>
+                                            <TextBlock Text="{Binding Description}" FontSize="14" Foreground="Gray" Margin="0,5,0,0"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="→" FontSize="20" VerticalAlignment="Center" Foreground="Gray"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

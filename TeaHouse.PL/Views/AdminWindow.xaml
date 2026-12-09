@@ -1,6 +1,8 @@
 ﻿<Window x:Class="TeaHouse.PL.Views.AdminWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:viewModels="clr-namespace:TeaHouse.PL.ViewModels"
+        xmlns:views="clr-namespace:TeaHouse.PL.Views"
         Title="Панель администратора" Height="750" Width="1200"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource OliveBrush}">
@@ -14,7 +16,7 @@
         <StackPanel Grid.Column="0" Background="{StaticResource DarkGreenBrush}">
             <TextBlock Text="Тихий сад" FontSize="32" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" HorizontalAlignment="Center" Margin="0,30,0,40"/>
             <Button Content="Просмотр таблиц" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowTablesCommand}"/>
-            <Button Content="Просмотр отчётов" Style="{StaticResource NavButtonStyle}" IsEnabled="False"/>
+            <Button Content="Просмотр отчётов" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowReportsCommand}"/>
             <Button Content="Войти как клиент" Style="{StaticResource NavButtonStyle}" Click="BtnLoginClient_Click" Margin="0,390,0,0"/>
         </StackPanel>
 
@@ -52,6 +54,26 @@
                     <Button Content="Редактировать" Width="110" Height="35" Margin="0,0,10,0" IsEnabled="False"/>
                     <Button Content="Удалить" Width="110" Height="35" IsEnabled="False"/>
                 </StackPanel>
+            </Grid>
+            <!-- Панель отчётов -->
+            <Grid Visibility="{Binding IsTablesVisible, Converter={StaticResource InverseBoolToVis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Заголовок -->
+                <TextBlock Grid.Row="0" Text="Просмотр отчётов" FontSize="24" FontWeight="Bold" 
+                           Foreground="{StaticResource TextDarkBrush}" Margin="0,0,0,15"/>
+
+                <!-- ContentControl с DataTemplate -->
+                <ContentControl Grid.Row="1" Content="{Binding ReportVM}">
+                    <ContentControl.Resources>
+                        <DataTemplate DataType="{x:Type viewModels:ReportViewModel}">
+                            <views:ReportView />
+                        </DataTemplate>
+                    </ContentControl.Resources>
+                </ContentControl>
             </Grid>
         </Grid>
     </Grid>

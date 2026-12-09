@@ -49,10 +49,10 @@ namespace TeaHouse.BLL.Services
                 {
                     ProductId = product.Id,
                     Quantity = itemDto.Quantity,
-                    Price = product.Price
+                    Price = product.SalePrice
                 });
 
-                total += product.Price * itemDto.Quantity;
+                total += product.SalePrice * itemDto.Quantity;
             }
 
             order.TotalCost = total;
@@ -61,7 +61,7 @@ namespace TeaHouse.BLL.Services
             _uow.Save();
 
             return new OrderDto
-            {
+            { 
                 Id = order.Id,
                 UserId = order.UserId,
                 SalePointId = order.SalePointId,

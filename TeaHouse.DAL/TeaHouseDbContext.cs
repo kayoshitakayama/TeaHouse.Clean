@@ -34,7 +34,7 @@ namespace TeaHouse.DAL
             }
             else if (!optionsBuilder.IsConfigured)
             {
-                optionsBuilder.UseNpgsql("Host=localhost;Port=5433;Database=teahouse_db;Username=postgres;Password=ваш_пароль;");
+                optionsBuilder.UseNpgsql("Host=localhost;Port=5433;Database=teahouse_db;Username=postgres;Password=admin;");
             }
         }
 

@@ -1,5 +1,5 @@
 ﻿using System.Windows;
-using TeaHouse.Interfaces.Factories;
+using TeaHouse.Interfaces;
 using TeaHouse.Interfaces.Services;
 using TeaHouse.PL.ViewModels;
 using TeaHouse.PL.Views;
@@ -10,18 +10,18 @@ namespace TeaHouse.PL
     {
         private readonly MainViewModel _mainViewModel;
         private readonly IUserService _userService;
-        private readonly IUnitOfWorkFactory _uowFactory;
+        private readonly IUnitOfWork _uow;
         private readonly IProductService _productService;
         private readonly IOrderService _orderService;
         private readonly ICategoryService _categoryService;
 
-        public MainWindow(MainViewModel viewModel, IUserService userService, IUnitOfWorkFactory uowFactory,
+        public MainWindow(MainViewModel viewModel, IUserService userService, IUnitOfWork uow,
                           IProductService productService, IOrderService orderService, ICategoryService categoryService)
         {
             InitializeComponent();
             _mainViewModel = viewModel;
             _userService = userService;
-            _uowFactory = uowFactory;
+            _uow = uow;
             _productService = productService;
             _orderService = orderService;
             _categoryService = categoryService;
@@ -34,7 +34,7 @@ namespace TeaHouse.PL
             if (loginWindow.ShowDialog() == true)
             {
                 // Передаем все зависимости в AdminWindow
-                var adminWindow = new AdminWindow(_uowFactory, _userService, _productService, _orderService, _categoryService);
+                var adminWindow = new AdminWindow(_uow, _userService, _productService, _orderService, _categoryService);
                 adminWindow.Show();
                 this.Close();
             }

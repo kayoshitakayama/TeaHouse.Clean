@@ -234,9 +234,9 @@ namespace TeaHouse.PL.ViewModels
 
             // 2. Затем сортируем (обратите внимание: это отдельный if-else, а не продолжение предыдущего)
             if (SelectedSort == "По возрастанию")
-                filtered = filtered.OrderBy(p => p.Price);
+                filtered = filtered.OrderBy(p => p.SalePrice);
             else if (SelectedSort == "По убыванию")
-                filtered = filtered.OrderByDescending(p => p.Price);
+                filtered = filtered.OrderByDescending(p => p.SalePrice);
             else
                 filtered = filtered.OrderBy(p => p.Name);
 
@@ -279,8 +279,8 @@ namespace TeaHouse.PL.ViewModels
             }
             else
             {
-                Cart.Add(new CartItemDto { ProductId = product.Id, Name = product.Name, Price = product.Price, Quantity = 1 });
-            }
+                Cart.Add(new CartItemDto { ProductId = product.Id, Name = product.Name, SalePrice = product.SalePrice, Quantity = 1 });
+            }   
             UpdateTotals();
             product.InCartQuantity = existing?.Quantity ?? 1;
             OnPropertyChanged(nameof(Products));
