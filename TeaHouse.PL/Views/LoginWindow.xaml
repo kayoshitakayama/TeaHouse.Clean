@@ -1,0 +1,54 @@
+﻿<Window x:Class="TeaHouse.PL.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Авторизация" Height="450" Width="400"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource LightGreenBrush}">
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Авторизация" FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" HorizontalAlignment="Center"/>
+        <TextBlock Grid.Row="1" Text="Введите свои данные для входа" FontSize="14" Foreground="Gray" HorizontalAlignment="Center" Margin="0,5,0,20"/>
+
+        <!-- Логин -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,10">
+            <TextBlock Text="Логин" Foreground="{StaticResource TextDarkBrush}"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="30"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="+7" VerticalAlignment="Center" FontSize="14" Foreground="{StaticResource TextDarkBrush}" FontWeight="Bold"/>
+                <TextBox Grid.Column="1" x:Name="txtLogin" Height="30" VerticalContentAlignment="Center" Background="White" BorderBrush="{StaticResource OliveBrush}"/>
+            </Grid>
+        </StackPanel>
+
+        <!-- Пароль -->
+        <StackPanel Grid.Row="3" Margin="0,0,0,15">
+            <TextBlock Text="Пароль" Foreground="{StaticResource TextDarkBrush}"/>
+            <TextBox x:Name="txtPassword" Height="30" VerticalContentAlignment="Center" Background="White" BorderBrush="{StaticResource OliveBrush}"/>
+        </StackPanel>
+
+        <!-- Ссылка на регистрацию -->
+        <TextBlock Grid.Row="4" HorizontalAlignment="Center">
+            <Run Text="Ещё нет учётной записи? " Foreground="Gray"/>
+            <Hyperlink Command="{Binding RegisterCommand}" Foreground="{StaticResource DarkGreenBrush}">
+                <Run Text="Зарегистрируйтесь"/>
+            </Hyperlink>
+        </TextBlock>
+
+        <!-- Кнопки -->
+        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button Content="Отмена" Width="120" Height="35" Margin="0,0,10,0" Background="{StaticResource SandBrush}" BorderThickness="0" Click="BtnCancel_Click"/>
+            <Button Content="Войти" Width="120" Height="35" Background="{StaticResource DarkGreenBrush}" Foreground="{StaticResource LightGreenBrush}" BorderThickness="0" Click="BtnLogin_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
