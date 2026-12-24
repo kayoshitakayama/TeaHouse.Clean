@@ -5,18 +5,39 @@
              xmlns:mvvm="clr-namespace:TeaHouse.PL.MVVM">
     <Application.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-
         <mvvm:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis"/>
 
-        <SolidColorBrush x:Key="LightGreenBrush" Color="#F4FDAF"/>
+        <SolidColorBrush x:Key="LightGreenBrush1" Color="#F4FDAF"/>
+        <SolidColorBrush x:Key="SandBrush1" Color="#EFDD8D"/>
+        <SolidColorBrush x:Key="OliveBrush1" Color="#65743A"/>
+        <SolidColorBrush x:Key="DarkGreenBrush1" Color="#394F49"/>
+
+        <SolidColorBrush x:Key="LightGreenBrush" Color="#B9B786"/>
         <SolidColorBrush x:Key="SandBrush" Color="#EFDD8D"/>
         <SolidColorBrush x:Key="OliveBrush" Color="#65743A"/>
-        <SolidColorBrush x:Key="DarkGreenBrush" Color="#394F49"/>
+        <SolidColorBrush x:Key="DarkGreenBrush" Color="#3C401D"/>
+        <SolidColorBrush x:Key="ForPanel" Color="#3C401D"/>
         <SolidColorBrush x:Key="TextDarkBrush" Color="#210124"/>
+        <SolidColorBrush x:Key="TextLightMain" Color="#B9B786"/>
+
+        <FontFamily x:Key="{x:Static SystemFonts.MessageFontFamilyKey}">Verdana</FontFamily>
+
+        <Style TargetType="Window">
+            <Setter Property="FontFamily" Value="Verdana"/>
+        </Style>
+
+        <Style TargetType="ComboBox">
+            <Setter Property="FontFamily" Value="Verdana"/>
+        </Style>
+
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="FontFamily" Value="Verdana"/>
+        </Style>
 
         <Style x:Key="NavButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="{StaticResource TextDarkBrush}"/>
+            <Setter Property="FontFamily" Value="Verdana"/>
             <Setter Property="FontSize" Value="18"/>
             <Setter Property="Padding" Value="15"/>
             <Setter Property="BorderThickness" Value="0"/>

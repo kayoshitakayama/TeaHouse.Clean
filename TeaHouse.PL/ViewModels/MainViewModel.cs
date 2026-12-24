@@ -18,6 +18,14 @@ namespace TeaHouse.PL.ViewModels
         private readonly IUserService _userService;
         private readonly ICategoryService _categoryService;
         private List<ProductDto> _allProducts;
+        private decimal _amountToFreeDelivery;
+        public decimal AmountToFreeDelivery
+        {
+            get => _amountToFreeDelivery;
+            set { _amountToFreeDelivery = value; OnPropertyChanged(); }
+        }
+
+        public bool ShowFreeDeliveryHint => AmountToFreeDelivery > 0;
         #endregion
 
         #region Properties
@@ -110,6 +118,81 @@ namespace TeaHouse.PL.ViewModels
 
         private bool _isCatalogEmpty;
         public bool IsCatalogEmpty { get => _isCatalogEmpty; set { _isCatalogEmpty = value; OnPropertyChanged(); } }
+
+        public int? SelectedSalePointId { get; set; }
+
+        private bool _isProfileVisible = false;
+        public bool IsProfileVisible
+        {
+            get => _isProfileVisible;
+            set { _isProfileVisible = value; OnPropertyChanged(); }
+        }
+
+        public string EditFullName { get; set; }
+        public string EditPhone { get; set; }
+
+        private string _profileFullName;
+        public string ProfileFullName
+        {
+            get => _profileFullName;
+            set { _profileFullName = value; OnPropertyChanged(); }
+        }
+
+        private string _profilePhone;
+        public string ProfilePhone
+        {
+            get => _profilePhone;
+            set { _profilePhone = value; OnPropertyChanged(); }
+        }
+
+        private DateTime _profileRegistrationDate;
+        public DateTime ProfileRegistrationDate
+        {
+            get => _profileRegistrationDate;
+            set { _profileRegistrationDate = value; OnPropertyChanged(); }
+        }
+
+        private decimal _userTotalSpent;
+        public decimal UserTotalSpent
+        {
+            get => _userTotalSpent;
+            set { _userTotalSpent = value; OnPropertyChanged(); }
+        }
+
+        public ObservableCollection<OrderDto> UserOrders { get; set; } = new ObservableCollection<OrderDto>();
+
+        private string _profileDateFrom;
+        public string ProfileDateFrom
+        {
+            get => _profileDateFrom;
+            set
+            {
+                _profileDateFrom = value;
+                OnPropertyChanged();
+                ApplyUserOrdersFilter();
+            }
+        }
+
+        private string _profileDateTo;
+        public string ProfileDateTo
+        {
+            get => _profileDateTo;
+            set
+            {
+                _profileDateTo = value;
+                OnPropertyChanged();
+                ApplyUserOrdersFilter();
+            }
+        }
+
+        private bool _isEditingProfile = false;
+        public bool IsEditingProfile
+        {
+            get => _isEditingProfile;
+            set { _isEditingProfile = value; OnPropertyChanged(); }
+        }
+
+        public bool IsProfileReadOnly => !IsEditingProfile;
         #endregion
 
         #region Commands
@@ -121,6 +204,11 @@ namespace TeaHouse.PL.ViewModels
         public ICommand RemoveAllFromCartCommand { get; }
         public ICommand CheckoutCommand { get; }
         public ICommand OpenProductDetailsCommand { get; }
+        public ICommand ShowProfileCommand { get; }
+        public ICommand EditProfileCommand { get; }
+        public ICommand SaveProfileCommand { get; }
+        public ICommand CancelEditProfileCommand { get; }
+        public ICommand OpenOrderDetailsCommand { get; }
         #endregion
 
         #region Constructor
@@ -132,8 +220,8 @@ namespace TeaHouse.PL.ViewModels
             _categoryService = categoryService;
             CurrentUser = currentUser;
 
-            ShowCatalogCommand = new RelayCommand(_ => { IsCatalogVisible = true; IsCartVisible = false; });
-            ShowCartCommand = new RelayCommand(_ => { IsCatalogVisible = false; IsCartVisible = true; });
+            ShowCatalogCommand = new RelayCommand(_ => { IsCatalogVisible = true; IsCartVisible = false; IsProfileVisible = false; });
+            ShowCartCommand = new RelayCommand(_ => { IsCatalogVisible = false; IsCartVisible = true; IsProfileVisible = false; });
             SearchCommand = new RelayCommand(_ => ApplyFilters());
 
             AddToCartCommand = new RelayCommand(param =>
@@ -151,6 +239,55 @@ namespace TeaHouse.PL.ViewModels
             RemoveAllFromCartCommand = new RelayCommand(param => RemoveAllFromCart(param as CartItemDto));
             CheckoutCommand = new RelayCommand(_ => Checkout(), _ => Cart.Any());
             OpenProductDetailsCommand = new RelayCommand(param => OpenDetails(param as ProductDto));
+
+            ShowProfileCommand = new RelayCommand(_ =>
+            {
+                IsCatalogVisible = false;
+                IsCartVisible = false;
+                IsProfileVisible = true;
+                LoadProfileData();
+            });
+
+            EditProfileCommand = new RelayCommand(_ =>
+            {
+                EditFullName = CurrentUser.FullName;
+                EditPhone = CurrentUser.Phone;
+                OnPropertyChanged(nameof(EditFullName));
+                OnPropertyChanged(nameof(EditPhone));
+                IsEditingProfile = true;
+            }, _ => !IsEditingProfile);
+
+            SaveProfileCommand = new RelayCommand(_ =>
+            {
+                try
+                {
+                    _userService.UpdateProfile(CurrentUser.Id, EditFullName, EditPhone);
+
+                    ProfileFullName = EditFullName;
+                    ProfilePhone = EditPhone;
+                    CurrentUser.FullName = EditFullName;
+                    CurrentUser.Phone = EditPhone;
+
+                    IsEditingProfile = false;
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Ошибка");
+                }
+            }, _ => IsEditingProfile);
+
+            CancelEditProfileCommand = new RelayCommand(_ => { IsEditingProfile = false; }, _ => IsEditingProfile);
+
+            OpenOrderDetailsCommand = new RelayCommand(param =>
+            {
+                if (param is OrderDto order)
+                {
+                    var full = _orderService.GetOrderDetails(order.Id);
+                    var vm = new OrderDetailsViewModel(full);
+                    var win = new Views.OrderDetailsWindow { DataContext = vm };
+                    win.ShowDialog();
+                }
+            });
 
             // Порядок важен: сначала данные, потом категории (которые вызовут фильтрацию)
             LoadData();
@@ -348,8 +485,14 @@ namespace TeaHouse.PL.ViewModels
         private void UpdateTotals()
         {
             SubTotal = Cart.Sum(c => c.Total);
-            DeliveryCost = (IsDeliverySelected && SubTotal < 2000 && SubTotal > 0) ? 300 : 0;
+            var deliveryType = IsDeliverySelected ? "Delivery" : "Pickup";
+
+            DeliveryCost = _orderService.CalculateDeliveryCost(deliveryType, SubTotal);
             TotalCost = SubTotal + DeliveryCost;
+
+            AmountToFreeDelivery = _orderService.CalculateAmountToFreeDelivery(deliveryType, SubTotal);
+            OnPropertyChanged(nameof(AmountToFreeDelivery));
+            OnPropertyChanged(nameof(ShowFreeDeliveryHint));
         }
 
         /// <summary>
@@ -371,13 +514,31 @@ namespace TeaHouse.PL.ViewModels
                 return;
             }
 
+            if (IsPickupSelected && SelectedSalePointId == null)
+            {
+                MessageBox.Show("Выберите точку самовывоза!", "Ошибка");
+                return;
+            }
+
             var paymentWindow = new Views.PaymentWindow();
             paymentWindow.ShowDialog();
 
-            if (paymentWindow.IsPaid)
+            if (!paymentWindow.IsPaid) return;
+
+            try
             {
+                var orderDto = new OrderCreateDto
+                {
+                    UserId = CurrentUser.Id,
+                    SalePointId = IsPickupSelected ? SelectedSalePointId : null,
+                    DeliveryAddress = IsDeliverySelected ? DeliveryAddress : string.Empty,
+                    DeliveryType = IsDeliverySelected ? "Delivery" : "Pickup",
+                    Items = Cart.ToList()
+                };
+
+                _orderService.CreateOrder(orderDto);
                 MessageBox.Show("Заказ оформлен!", "Успех");
-                // Сброс InCartQuantity у товаров
+
                 foreach (var item in Cart)
                 {
                     var product = Products.FirstOrDefault(p => p.Id == item.ProductId);
@@ -387,8 +548,45 @@ namespace TeaHouse.PL.ViewModels
                 UpdateTotals();
                 IsCatalogVisible = true;
                 IsCartVisible = false;
+                if (IsProfileVisible) LoadProfileData();
+            }
+            catch (Exception ex)
+            {
+                var msg = ex.ToString();
+                var inner = ex.InnerException;
+                while (inner != null)
+                {
+                    msg += "\n--- INNER ---\n" + inner.ToString();
+                    inner = inner.InnerException;
+                }
+                MessageBox.Show(msg, "Ошибка");
             }
         }
         #endregion
+
+        private void LoadProfileData()
+        {
+            ProfileFullName = CurrentUser.FullName;
+            ProfilePhone = CurrentUser.Phone;
+            ProfileRegistrationDate = CurrentUser.RegistrationDate;
+            UserTotalSpent = _orderService.GetUserTotalSpent(CurrentUser.Id);
+
+            UserOrders = new ObservableCollection<OrderDto>(_orderService.GetUserOrders(CurrentUser.Id));
+            OnPropertyChanged(nameof(UserOrders));
+        }
+
+        private void ApplyUserOrdersFilter()
+        {
+            var all = _orderService.GetUserOrders(CurrentUser.Id).AsEnumerable();
+
+            if (DateTime.TryParse(ProfileDateFrom, out var from))
+                all = all.Where(o => o.CreatedAt.Date >= from.Date);
+
+            if (DateTime.TryParse(ProfileDateTo, out var to))
+                all = all.Where(o => o.CreatedAt.Date <= to.Date);
+
+            UserOrders = new ObservableCollection<OrderDto>(all.OrderByDescending(o => o.CreatedAt));
+            OnPropertyChanged(nameof(UserOrders));
+        }
     }
 }

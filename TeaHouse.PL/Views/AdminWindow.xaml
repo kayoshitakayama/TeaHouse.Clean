@@ -4,8 +4,14 @@
         xmlns:viewModels="clr-namespace:TeaHouse.PL.ViewModels"
         xmlns:views="clr-namespace:TeaHouse.PL.Views"
         Title="Панель администратора" Height="750" Width="1200"
-        WindowStartupLocation="CenterScreen"
-        Background="{StaticResource OliveBrush}">
+        WindowStartupLocation="CenterScreen">
+    <Window.Background>
+        <ImageBrush ImageSource="/TeaHouse.PL;component/Images/background1.jpeg"
+                        Stretch="UniformToFill"
+                        AlignmentX="Center"
+                        AlignmentY="Center"
+                        Opacity="0.85"/>
+    </Window.Background>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="250"/>
@@ -13,7 +19,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- Боковая панель -->
-        <StackPanel Grid.Column="0" Background="{StaticResource DarkGreenBrush}">
+        <StackPanel Grid.Column="0" Background="{StaticResource ForPanel}">
             <TextBlock Text="Тихий сад" FontSize="32" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" HorizontalAlignment="Center" Margin="0,30,0,40"/>
             <Button Content="Просмотр таблиц" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowTablesCommand}"/>
             <Button Content="Просмотр отчётов" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowReportsCommand}"/>
@@ -33,13 +39,13 @@
 
                 <!-- Выбор таблицы -->
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                    <TextBlock Text="Выберите таблицу:" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" Foreground="{StaticResource TextDarkBrush}"/>
+                    <TextBlock Text="Выберите таблицу:" FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource TextLightMain}"/>
                     <ComboBox Width="200" Height="30" Margin="15,0,0,0" ItemsSource="{Binding TableNames}" SelectedItem="{Binding SelectedTable}" Background="White"/>
                 </StackPanel>
 
                 <!-- Период (для orders) -->
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15" Visibility="{Binding IsPeriodVisible, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="Укажите период:" VerticalAlignment="Center" FontSize="16" Foreground="{StaticResource TextDarkBrush}"/>
+                    <TextBlock Text="Укажите период:" VerticalAlignment="Center" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextLightMain}"/>
                     <TextBox Width="100" Height="30" Margin="10,0,0,0" Text="{Binding DateFrom, UpdateSourceTrigger=PropertyChanged}" ToolTip="ДД.ММ.ГГ"/>
                     <TextBlock Text="—" VerticalAlignment="Center" Margin="5,0"/>
                     <TextBox Width="100" Height="30" Text="{Binding DateTo, UpdateSourceTrigger=PropertyChanged}" ToolTip="ДД.ММ.ГГ"/>
@@ -63,8 +69,8 @@
                 </Grid.RowDefinitions>
 
                 <!-- Заголовок -->
-                <TextBlock Grid.Row="0" Text="Просмотр отчётов" FontSize="24" FontWeight="Bold" 
-                           Foreground="{StaticResource TextDarkBrush}" Margin="0,0,0,15"/>
+                <TextBlock Grid.Row="0" Text="Просмотр отчётов" FontSize="32" FontWeight="SemiBold" 
+                           Foreground="{StaticResource TextLightMain}" Margin="0,0,0,15"/>
 
                 <!-- ContentControl с DataTemplate -->
                 <ContentControl Grid.Row="1" Content="{Binding ReportVM}">

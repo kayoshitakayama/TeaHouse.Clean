@@ -9,16 +9,20 @@ namespace TeaHouse.PL.Views
         private readonly IUserService _userService;
         public UserDto AuthenticatedUser { get; private set; }
 
-        public LoginWindow(IUserService userService, bool isAdmin)
+        public LoginWindow(IUserService userService, bool isAdmin, string prefillPhone = null, string prefillPassword = null)
         {
             InitializeComponent();
             _userService = userService;
 
-            // Предзаполнение данных
             if (isAdmin)
             {
-                txtLogin.Text = "9999999999"; // +7 уже в UI
+                txtLogin.Text = "9999999999";
                 txtPassword.Text = "999999";
+            }
+            else if (!string.IsNullOrEmpty(prefillPhone))
+            {
+                txtLogin.Text = prefillPhone;
+                txtPassword.Text = prefillPassword ?? "";
             }
             else
             {
@@ -44,6 +48,10 @@ namespace TeaHouse.PL.Views
             }
         }
 
-        private void BtnCancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
+        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (DialogResult != true)
+                e.Cancel = true;
+        }
     }
 }

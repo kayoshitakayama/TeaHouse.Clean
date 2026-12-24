@@ -48,5 +48,19 @@ namespace TeaHouse.PL
                 MessageBox.Show($"Вы вошли как {loginWindow.AuthenticatedUser.FullName}");
             }
         }
+
+        private void BtnLogout_Click(object sender, RoutedEventArgs e)
+        {
+            var loginWindow = new LoginWindow(_userService, isAdmin: false,
+                prefillPhone: "9158324405", prefillPassword: "281106");
+            loginWindow.ShowDialog();
+
+            // После успешного входа пересоздаём MainViewModel с новым пользователем
+            var newVm = new MainViewModel(_productService, _orderService, _userService, _categoryService,
+                                          loginWindow.AuthenticatedUser);
+            var newMain = new MainWindow(newVm, _userService, _uow, _productService, _orderService, _categoryService);
+            newMain.Show();
+            this.Close();
+        }
     }
 }

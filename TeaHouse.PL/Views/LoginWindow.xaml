@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Авторизация" Height="450" Width="400"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Background="{StaticResource LightGreenBrush}">
+        Background="{StaticResource LightGreenBrush}"
+        Closing="Window_Closing">
     <Grid Margin="30">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -47,8 +48,10 @@
 
         <!-- Кнопки -->
         <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Center">
-            <Button Content="Отмена" Width="120" Height="35" Margin="0,0,10,0" Background="{StaticResource SandBrush}" BorderThickness="0" Click="BtnCancel_Click"/>
-            <Button Content="Войти" Width="120" Height="35" Background="{StaticResource DarkGreenBrush}" Foreground="{StaticResource LightGreenBrush}" BorderThickness="0" Click="BtnLogin_Click"/>
+            <Button Content="Войти" Width="120" Height="35"
+            Background="{StaticResource DarkGreenBrush}"
+            Foreground="{StaticResource LightGreenBrush}"
+            BorderThickness="0" Click="BtnLogin_Click"/>
         </StackPanel>
     </Grid>
 </Window>

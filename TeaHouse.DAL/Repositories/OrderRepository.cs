@@ -24,5 +24,13 @@ namespace TeaHouse.DAL.Repositories
             var entity = _db.Orders.Find(id);
             if (entity != null) _db.Orders.Remove(entity);
         }
+
+        public List<Order> GetByUserId(int userId)
+        {
+            return _db.Orders
+                .Where(o => o.UserId == userId)
+                .OrderByDescending(o => o.CreatedAt)
+                .ToList();
+        }
     }
 }

@@ -2,8 +2,14 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Тихий сад" Height="750" Width="1200"
-        WindowStartupLocation="CenterScreen"
-        Background="{StaticResource OliveBrush}">
+        WindowStartupLocation="CenterScreen">
+    <Window.Background>
+        <ImageBrush ImageSource="Images/background1.jpeg"
+                    Stretch="UniformToFill"
+                    AlignmentX="Center"
+                    AlignmentY="Center"
+                    Opacity="0.85"/>
+    </Window.Background>
     <Window.Resources>
         <Style x:Key="QtyButtonStyle" TargetType="Button">
             <Setter Property="Width" Value="30"/>
@@ -17,17 +23,17 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="270"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <StackPanel Grid.Column="0" Background="{StaticResource DarkGreenBrush}">
+        <StackPanel Grid.Column="0" Background="{StaticResource ForPanel}">
             <TextBlock Text="Тихий сад" FontSize="32" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" HorizontalAlignment="Center" Margin="0,30,0,40"/>
             <Button Content="Товары" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowCatalogCommand}"/>
             <Button Content="Церемонии" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowCartCommand}"/>
             <Button Content="Корзина" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowCartCommand}"/>
-            <Button Content="{Binding CurrentUser.FullName}" Style="{StaticResource NavButtonStyle}" Margin="0,40,0,0"/>
-            <Button Content="Войти как администратор" Style="{StaticResource NavButtonStyle}" Click="BtnLoginAdmin_Click" Margin="0,290,0,0"/>
+            <Button Content="Профиль" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowProfileCommand}"/>
+            <Button Content="Войти как администратор" Style="{StaticResource NavButtonStyle}" Click="BtnLoginAdmin_Click" Margin="0,330,0,0"/>
         </StackPanel>
 
         <Grid Grid.Column="1" Margin="20">
@@ -38,12 +44,18 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="Товары" FontSize="24" FontWeight="Bold" Margin="0,0,0,15" Foreground="{StaticResource TextDarkBrush}"/>
+                <TextBlock Text="Товары"
+                           FontFamily="Verdana"
+                           FontSize="30"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,15"
+                           Foreground="{StaticResource TextLightMain}"/>
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
                     <ComboBox Width="200" Height="30" ItemsSource="{Binding Categories}" 
-                              SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Name" Background="White"/>
-                    <ComboBox Width="200" Height="30" Margin="15,0,0,0" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" Background="White"/>
-                    <Button Content="Найти" Width="100" Height="30" Margin="15,0,0,0" Background="{StaticResource DarkGreenBrush}" Foreground="{StaticResource LightGreenBrush}" BorderThickness="0" Command="{Binding SearchCommand}"/>
+                              SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Name" Background="{StaticResource TextLightMain}"/>
+                    <ComboBox Width="200" Height="30" Margin="15,0,0,0" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" Background="{StaticResource TextLightMain}"/>
+                    <Button Content="Найти" Width="100" Height="30" Margin="15,0,0,0" Background="{StaticResource TextLightMain}" Foreground="{StaticResource ForPanel}" BorderThickness="0" Command="{Binding SearchCommand}"/>
                 </StackPanel>
                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly" CanContentScroll="True">
                     <ItemsControl ItemsSource="{Binding Products}">
@@ -54,7 +66,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Width="220" Height="340" Margin="10" Padding="10" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1" CornerRadius="8" Background="White">
+                                <Border Width="220" Height="340" Margin="10" Padding="10" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1" CornerRadius="8" Background="{StaticResource TextLightMain}">
                                     <Border.InputBindings>
                                         <MouseBinding MouseAction="LeftClick" 
                                                       Command="{Binding DataContext.OpenProductDetailsCommand, RelativeSource={RelativeSource AncestorType=Window}}" 
@@ -83,17 +95,17 @@
                                         <TextBlock Grid.Row="1" Text="{Binding Name}" FontWeight="Bold" FontSize="16" TextWrapping="Wrap" Margin="0,10,0,5" Foreground="{StaticResource TextDarkBrush}"/>
 
                                         <!-- Остаток -->
-                                        <TextBlock Grid.Row="2" Foreground="Gray" FontSize="12" Margin="0,0,0,5">
+                                        <TextBlock Grid.Row="2" Foreground="#FF8B0000" FontSize="12" Margin="0,0,0,5">
                                             <Run Text="Доступно: "/>
                                             <Run Text="{Binding AvailableQuantity, Mode=OneWay}"/>
                                         </TextBlock>
 
                                         <TextBlock Grid.Row="3" Text="{Binding SalePrice, StringFormat={}{0:N2} ₽}" 
-                                                   Foreground="{StaticResource DarkGreenBrush}" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+                                                   Foreground="{StaticResource ForPanel}" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
 
                                         <!-- Надпись "В корзине: X шт." -->
                                         <TextBlock Grid.Row="4" Text="{Binding InCartQuantity, StringFormat=В корзине: {0} шт.}" 
-                                                   FontSize="12" Foreground="{StaticResource DarkGreenBrush}" FontWeight="Bold" 
+                                                   FontSize="12" Foreground="{StaticResource ForPanel}" FontWeight="Bold" 
                                                    VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,5">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
@@ -112,8 +124,8 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <Button Content="В корзину" Height="30" Background="{StaticResource LightGreenBrush}" BorderBrush="{StaticResource OliveBrush}" Command="{Binding DataContext.AddToCartCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
-                                            <Button Grid.Column="1" Content="-" Width="30" Height="30" Margin="5,0,0,0" Background="{StaticResource SandBrush}" BorderThickness="0" Command="{Binding DataContext.RemoveOneFromCartCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
+                                            <Button Content="В корзину" Height="30" Background="{StaticResource ForPanel}" Foreground="{StaticResource TextLightMain}" Command="{Binding DataContext.AddToCartCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
+                                            <Button Grid.Column="1" Content="x" Width="30" Height="30" Margin="5,0,0,0" Background="{StaticResource TextLightMain}" Foreground="{StaticResource ForPanel}" FontWeight="SemiBold" Command="{Binding DataContext.RemoveOneFromCartCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
                                         </Grid>
                                     </Grid>
                                 </Border>
@@ -130,12 +142,18 @@
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="Корзина" FontSize="24" FontWeight="Bold" Margin="0,0,0,15" Foreground="{StaticResource TextDarkBrush}"/>
+                <TextBlock Text="Корзина"
+                           FontFamily="Verdana"
+                           FontSize="30"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,15"
+                           Foreground="{StaticResource TextLightMain}"/>
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding Cart}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border BorderBrush="{StaticResource OliveBrush}" BorderThickness="0,0,0,1" Padding="10" Margin="0,0,0,10" Background="White" CornerRadius="5">
+                                <Border BorderBrush="{StaticResource OliveBrush}" BorderThickness="0,0,0,1" Padding="10" Margin="0,0,0,10" Background="{StaticResource TextLightMain}" CornerRadius="5">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
@@ -149,21 +167,21 @@
                                             <Image Source="{Binding ImagePath}" Stretch="UniformToFill"/>
                                         </Border>
                                         <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextDarkBrush}" TextWrapping="Wrap"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding SalePrice, StringFormat={}{0:N2} ₽}" VerticalAlignment="Center" Foreground="{StaticResource DarkGreenBrush}"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding SalePrice, StringFormat={}{0:N2} ₽}" VerticalAlignment="Center" Foreground="{StaticResource ForPanel}"/>
                                         <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                                             <Button Content="+" Style="{StaticResource QtyButtonStyle}" Command="{Binding DataContext.AddToCartCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
                                             <TextBlock Text="{Binding Quantity}" Width="40" TextAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}"/>
                                             <Button Content="-" Style="{StaticResource QtyButtonStyle}" Command="{Binding DataContext.RemoveOneFromCartCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
                                         </StackPanel>
                                         <TextBlock Grid.Column="4" Text="{Binding Total, StringFormat={}{0:N2} ₽}" VerticalAlignment="Center" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}"/>
-                                        <Button Grid.Column="5" Content="🗑" Command="{Binding DataContext.RemoveAllFromCartCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Background="Transparent" BorderThickness="0" FontSize="16" Foreground="#E74C3C" Cursor="Hand"/>
+                                        <Button Grid.Column="5" Content="🗑" Command="{Binding DataContext.RemoveAllFromCartCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Background="Transparent" BorderThickness="0" FontSize="16" Foreground="#FFA52A2A" Cursor="Hand"/>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
-                <Border Grid.Row="2" Background="White" Padding="20" Margin="0,15,0,0" CornerRadius="8" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
+                <Border Grid.Row="2" Background="{StaticResource TextLightMain}" Padding="20" Margin="0,15,0,0" CornerRadius="8" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -183,6 +201,7 @@
                                       ItemsSource="{Binding SalePoints}" 
                                       DisplayMemberPath="Address" 
                                       SelectedValuePath="Id"
+                                      SelectedValue="{Binding SelectedSalePointId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       IsEnabled="{Binding IsPickupEnabled}"/>
                         </StackPanel>
                         <StackPanel Grid.Row="1" Margin="0,0,0,10" Visibility="{Binding IsDeliverySelected, Converter={StaticResource BoolToVis}}">
@@ -194,16 +213,135 @@
                         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,10">
                             <TextBlock Text="Стоимость товаров: " FontSize="16" Foreground="{StaticResource TextDarkBrush}"/>
                             <TextBlock Text="{Binding SubTotal, StringFormat={}{0:N2}}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}"/>
-                            <TextBlock Text=" ₽  |  Доставка: " FontSize="16" Margin="20,0,0,0" Foreground="{StaticResource TextDarkBrush}"/>
+                            <TextBlock Text=" ₽  |  Доставка: " FontSize="16" Margin="0,0,0,0" Foreground="{StaticResource TextDarkBrush}"/>
                             <TextBlock Text="{Binding DeliveryCost, StringFormat={}{0:N2}}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}"/>
                             <TextBlock Text=" ₽" FontSize="16" Foreground="{StaticResource TextDarkBrush}"/>
                         </StackPanel>
                         <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,15">
                             <TextBlock Text="Итого к оплате: " FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}"/>
-                            <TextBlock Text="{Binding TotalCost, StringFormat={}{0:N2}}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource DarkGreenBrush}"/>
-                            <TextBlock Text=" ₽" FontSize="20" FontWeight="Bold" Foreground="{StaticResource DarkGreenBrush}"/>
+                            <TextBlock Text="{Binding TotalCost, StringFormat={}{0:N2}}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource ForPanel}"/>
+                            <TextBlock Text=" ₽" FontSize="20" FontWeight="Bold" Foreground="{StaticResource ForPanel}"/>
+                            <TextBlock Text="{Binding AmountToFreeDelivery, StringFormat='Добавьте товаров на ещё {0:N2} ₽, чтобы доставка была бесплатной'}"
+                                       Visibility="{Binding ShowFreeDeliveryHint, Converter={StaticResource BoolToVis}}"
+                                       FontSize="16" FontWeight="Bold" Foreground="#FFA52A2A" Margin="10,0,0,0"/>
                         </StackPanel>
-                        <Button Grid.Row="4" Content="Оформить заказ" Width="200" Height="45" HorizontalAlignment="Right" Background="{StaticResource DarkGreenBrush}" Foreground="{StaticResource LightGreenBrush}" FontSize="16" FontWeight="Bold" BorderThickness="0" Command="{Binding CheckoutCommand}"/>
+                        <Button Grid.Row="4" Content="Оформить заказ" Width="200" Height="45" HorizontalAlignment="Right" Background="{StaticResource ForPanel}" Foreground="{StaticResource TextLightMain}" FontSize="16" FontWeight="Bold" BorderThickness="0" Command="{Binding CheckoutCommand}"/>
+                    </Grid>
+                </Border>
+            </Grid>
+            <!-- ПРОФИЛЬ -->
+            <Grid Visibility="{Binding IsProfileVisible, Converter={StaticResource BoolToVis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Button Content="Выйти"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Width="90" Height="32"
+                        Background="{StaticResource ForPanel}"
+                        Foreground="{StaticResource TextLightMain}"
+                        BorderThickness="0"
+                        Click="BtnLogout_Click"/>
+
+                <!-- ФИО + карандаш -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,15">
+                    <TextBlock Text="{Binding ProfileFullName}"
+                   FontFamily="Verdana" FontSize="30" FontWeight="SemiBold"
+                   Foreground="{StaticResource TextLightMain}" VerticalAlignment="Center"/>
+                    <Button Content="✎"
+                Width="35" Height="35" Margin="10,0,0,0"
+                Background="{StaticResource TextLightMain}"
+                Foreground="{StaticResource ForPanel}"
+                BorderThickness="0" FontSize="18"
+                Command="{Binding EditProfileCommand}"
+                Visibility="{Binding IsEditingProfile, Converter={StaticResource InverseBoolToVis}}"/>
+                </StackPanel>
+
+                <!-- Блок личной информации -->
+                <Border Grid.Row="1" Background="{StaticResource TextLightMain}" Padding="20"
+            CornerRadius="8" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1"
+            Margin="0,0,0,15">
+                    <StackPanel>
+                        <!-- Режим просмотра -->
+                        <StackPanel Visibility="{Binding IsEditingProfile, Converter={StaticResource InverseBoolToVis}}">
+                            <TextBlock Text="{Binding ProfilePhone, StringFormat=Телефон: {0}}" FontSize="16" Foreground="{StaticResource TextDarkBrush}" Margin="0,0,0,5"/>
+                            <TextBlock Text="{Binding ProfileRegistrationDate, StringFormat=Дата регистрации: {0:dd.MM.yyyy}}" FontSize="16" Foreground="{StaticResource TextDarkBrush}" Margin="0,0,0,5"/>
+                            <TextBlock Text="{Binding UserTotalSpent, StringFormat=Общая сумма выкупа: {0:N2} ₽}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource ForPanel}"/>
+                        </StackPanel>
+
+                        <!-- Режим редактирования -->
+                        <StackPanel Visibility="{Binding IsEditingProfile, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="ФИО:" Foreground="{StaticResource TextDarkBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding EditFullName, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,0,10"/>
+                            <TextBlock Text="Телефон:" Foreground="{StaticResource TextDarkBrush}" Margin="0,0,0,5"/>
+                            <TextBox Text="{Binding EditPhone, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,0,10"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Сохранить" Width="120" Height="30" Background="{StaticResource ForPanel}"
+                            Foreground="{StaticResource TextLightMain}" BorderThickness="0"
+                            Command="{Binding SaveProfileCommand}" Margin="0,0,10,0"/>
+                                <Button Content="Отмена" Width="100" Height="30" Background="{StaticResource SandBrush}"
+                            BorderThickness="0" Command="{Binding CancelEditProfileCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Блок заказов -->
+                <Border Grid.Row="2" Background="{StaticResource TextLightMain}" Padding="20"
+            CornerRadius="8" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Заказы" FontSize="24" FontWeight="Bold"
+                       Foreground="{StaticResource ForPanel}" Margin="0,0,0,10"/>
+
+                        <!-- Период -->
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="Период:" VerticalAlignment="Center" FontSize="14"
+                           Foreground="{StaticResource TextDarkBrush}"/>
+                            <TextBox Width="100" Height="30" Margin="10,0,0,0"
+                         Text="{Binding ProfileDateFrom, UpdateSourceTrigger=PropertyChanged}" ToolTip="ДД.ММ.ГГ"/>
+                            <TextBlock Text="—" VerticalAlignment="Center" Margin="5,0"/>
+                            <TextBox Width="100" Height="30"
+                         Text="{Binding ProfileDateTo, UpdateSourceTrigger=PropertyChanged}" ToolTip="ДД.ММ.ГГ"/>
+                        </StackPanel>
+
+                        <!-- Список заказов -->
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding UserOrders}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource OliveBrush}" BorderThickness="0,0,0,1"
+                                    Padding="10" Margin="0,0,0,10" Background="White" CornerRadius="5">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding CreatedAt, StringFormat=Заказ от {0:dd.MM.yyyy HH:mm}}"
+                                               VerticalAlignment="Center" FontSize="16"
+                                               Foreground="{StaticResource TextDarkBrush}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding TotalCost, StringFormat={}{0:N2} ₽}"
+                                               VerticalAlignment="Center" FontSize="16" FontWeight="Bold"
+                                               Foreground="{StaticResource ForPanel}"/>
+                                            </Grid>
+                                            <Border.InputBindings>
+                                                <MouseBinding MouseAction="LeftClick"
+                                                              Command="{Binding DataContext.OpenOrderDetailsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                              CommandParameter="{Binding}"/>
+                                            </Border.InputBindings>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
                     </Grid>
                 </Border>
             </Grid>

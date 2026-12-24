@@ -11,6 +11,11 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <None Remove="Images\background1.jpeg" />
+	  <None Remove="Images\background2.jpeg" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="Ninject" Version="3.3.6" />
 		<PackageReference Include="Microsoft.Extensions.Primitives" Version="3.1.32" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="3.1.32" />
@@ -28,6 +33,13 @@
 	<ItemGroup>
 		<ProjectReference Include="..\TeaHouse.Interfaces\TeaHouse.Interfaces.csproj" />
 		<ProjectReference Include="..\TeaHouse.BLL\TeaHouse.BLL.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Resource Include="Images\background1.jpeg">
+	    <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+	  </Resource>
+	  <Resource Include="Images\background2.jpeg" />
 	</ItemGroup>
 
 </Project>

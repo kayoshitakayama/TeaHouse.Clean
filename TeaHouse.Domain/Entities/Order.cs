@@ -22,7 +22,7 @@ namespace TeaHouse.Domain.Entities
         public decimal TotalCost { get; set; }
 
         [Column("delivery_address")]
-        public string DeliveryAddress { get; set; }
+        public string DeliveryAddress { get; set; } = string.Empty;
 
         [Column("order_status")]
         public string OrderStatus { get; set; }
@@ -33,6 +33,6 @@ namespace TeaHouse.Domain.Entities
         [Column("delivery_type")]
         public string DeliveryType { get; set; }
 
-        public virtual ICollection<OrderItem> OrderItems { get; set; }
+        public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
     }
 }

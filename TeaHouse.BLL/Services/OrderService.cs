@@ -17,6 +17,23 @@ namespace TeaHouse.BLL.Services
             _uow = uow;
         }
 
+        private const decimal FreeDeliveryThreshold = 2000m;
+        private const decimal DeliveryPrice = 300m;
+
+        public decimal CalculateDeliveryCost(string deliveryType, decimal itemsTotal)
+        {
+            if (deliveryType == "Delivery" && itemsTotal > 0 && itemsTotal < FreeDeliveryThreshold)
+                return DeliveryPrice;
+            return 0m;
+        }
+
+        public decimal CalculateAmountToFreeDelivery(string deliveryType, decimal itemsTotal)
+        {
+            if (deliveryType == "Delivery" && itemsTotal > 0 && itemsTotal < FreeDeliveryThreshold)
+                return FreeDeliveryThreshold - itemsTotal;
+            return 0m;
+        }
+
         public OrderDto CreateOrder(OrderCreateDto dto)
         {
             var user = _uow.Users.GetById(dto.UserId);
@@ -29,12 +46,18 @@ namespace TeaHouse.BLL.Services
                 UserId = dto.UserId,
                 SalePointId = dto.SalePointId,
                 DeliveryType = dto.DeliveryType,
-                DeliveryAddress = dto.DeliveryAddress,
+                DeliveryAddress = dto.DeliveryType == "Delivery"
+                    ? (dto.DeliveryAddress ?? string.Empty)
+                    : (string.IsNullOrWhiteSpace(dto.DeliveryAddress) ? string.Empty : dto.DeliveryAddress),
                 OrderStatus = "Created",
                 CreatedAt = DateTime.Now
             };
 
-            decimal total = 0;
+            if (dto.DeliveryType == "Delivery" && string.IsNullOrWhiteSpace(order.DeliveryAddress))
+                throw new Exception("Адрес доставки обязателен");
+
+            if (dto.DeliveryType == "Pickup" && order.SalePointId == null)
+                throw new Exception("Точка самовывоза обязательна");
 
             foreach (var itemDto in dto.Items)
             {
@@ -51,11 +74,11 @@ namespace TeaHouse.BLL.Services
                     Quantity = itemDto.Quantity,
                     Price = product.SalePrice
                 });
-
-                total += product.SalePrice * itemDto.Quantity;
             }
 
-            order.TotalCost = total;
+            decimal itemsTotal = order.OrderItems.Sum(i => i.Price * i.Quantity);
+            decimal delivery = CalculateDeliveryCost(dto.DeliveryType, itemsTotal);
+            order.TotalCost = itemsTotal + delivery;
 
             _uow.Orders.Create(order);
             _uow.Save();
@@ -80,5 +103,69 @@ namespace TeaHouse.BLL.Services
                 .Select(p => new SalePointDto { Id = p.Id, Name = p.Name, Address = p.Address })
                 .ToList();
         }
+
+        public List<OrderDto> GetUserOrders(int userId)
+        {
+            return _uow.Orders.GetByUserId(userId)
+                .Select(o => new OrderDto
+                {
+                    Id = o.Id,
+                    UserId = o.UserId,
+                    SalePointId = o.SalePointId,
+                    TotalCost = o.TotalCost,
+                    DeliveryAddress = o.DeliveryAddress,
+                    OrderStatus = o.OrderStatus,
+                    CreatedAt = o.CreatedAt,
+                    DeliveryType = o.DeliveryType
+                })
+                .ToList();
+        }
+
+        public decimal GetUserTotalSpent(int userId)
+        {
+            return _uow.Orders.GetByUserId(userId).Sum(o => o.TotalCost);
+        }
+
+        public OrderDto GetOrderDetails(int orderId)
+        {
+            var order = _uow.Orders.GetById(orderId);
+            if (order == null) return null;
+
+            var items = _uow.OrderItems.GetAll()
+                .Where(oi => oi.OrderId == orderId)
+                .Select(oi =>
+                {
+                    var prod = _uow.Products.GetById(oi.ProductId);
+                    return new OrderItemDto
+                    {
+                        ProductId = oi.ProductId,
+                        Quantity = oi.Quantity,
+                        Price = oi.Price,
+                        ProductName = prod?.Name
+                    };
+                })
+                .ToList();
+
+            // Для отображения названия товара в окне деталей можно догрузить Product
+            var products = _uow.Products.GetAll().ToDictionary(p => p.Id, p => p.Name);
+            foreach (var it in items)
+            {
+                // OrderItemDto не имеет Name — если нужно имя, см. п.1.3
+            }
+
+            return new OrderDto
+            {
+                Id = order.Id,
+                UserId = order.UserId,
+                SalePointId = order.SalePointId,
+                TotalCost = order.TotalCost,
+                DeliveryAddress = order.DeliveryAddress,
+                OrderStatus = order.OrderStatus,
+                CreatedAt = order.CreatedAt,
+                DeliveryType = order.DeliveryType,
+                Items = items
+            };
+        }
+
     }
 }

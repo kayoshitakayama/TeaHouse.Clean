@@ -85,7 +85,6 @@ namespace TeaHouse.PL.ViewModels
 
         private void ExportReport()
         {
-            // TODO: Реализовать экспорт в PDF/DOCX (пока заглушка)
             System.Windows.MessageBox.Show("Функция экспорта в разработке.", "Экспорт");
         }
     }
