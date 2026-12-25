@@ -2,15 +2,27 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="Transparent">
+    <UserControl.Resources>
+        <Style x:Key="DateBoxStyle" TargetType="TextBox">
+            <Setter Property="Width" Value="100"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="MaxLength" Value="8"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Resources>
+
     <Grid>
-        <!-- Список отчётов (видим, когда IsReportListVisible = true) -->
+        <!-- Список отчётов -->
         <ScrollViewer Visibility="{Binding IsReportListVisible, Converter={StaticResource BoolToVis}}">
             <ItemsControl ItemsSource="{Binding AvailableReports}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="White" Margin="0,0,0,10" Padding="15" CornerRadius="5" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
+                        <Border Background="White" Margin="0,0,0,10" Padding="15" CornerRadius="5"
+                                BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
                             <Border.InputBindings>
-                                <MouseBinding MouseAction="LeftClick" Command="{Binding DataContext.OpenReportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                <MouseBinding MouseAction="LeftClick"
+                                              Command="{Binding DataContext.OpenReportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              CommandParameter="{Binding}"/>
                             </Border.InputBindings>
                             <StackPanel>
                                 <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}"/>
@@ -22,7 +34,7 @@
             </ItemsControl>
         </ScrollViewer>
 
-        <!-- Содержимое отчёта (видимо, когда IsRevenueReportVisible = true) -->
+        <!-- Содержимое отчёта -->
         <Grid Visibility="{Binding IsRevenueReportVisible, Converter={StaticResource BoolToVis}}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -31,66 +43,110 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- Заголовок и кнопка "Назад" -->
+            <!-- Заголовок -->
             <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                <Button Content="← Назад" Width="80" Height="30" Command="{Binding BackToListCommand}" Background="{StaticResource SandBrush}" BorderThickness="0" Margin="0,0,15,0"/>
-                <TextBlock Text="Выручка за период" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" VerticalAlignment="Center"/>
+                <Button Content="← Назад" Width="80" Height="30" Command="{Binding BackToListCommand}"
+                        Background="{StaticResource SandBrush}" BorderThickness="0" Margin="0,0,15,0"/>
+                <TextBlock Text="Выручка за период" FontSize="24" FontWeight="Bold"
+                           Foreground="{StaticResource TextDarkBrush}" VerticalAlignment="Center"/>
             </StackPanel>
 
-            <!-- Поля ввода периода и кнопки -->
+            <!-- Поля периода и кнопки -->
             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,20">
                 <TextBlock Text="Период с:" VerticalAlignment="Center" FontSize="16"/>
-                <TextBox Width="100" Height="30" Margin="5,0,15,0" Text="{Binding DateFrom, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBox Style="{StaticResource DateBoxStyle}" Margin="5,0,15,0"
+                         Text="{Binding DateFrom, UpdateSourceTrigger=PropertyChanged}"
+                         PreviewTextInput="DateBox_PreviewTextInput"
+                         TextChanged="DateBox_TextChanged"/>
                 <TextBlock Text="по:" VerticalAlignment="Center" FontSize="16"/>
-                <TextBox Width="100" Height="30" Margin="5,0,15,0" Text="{Binding DateTo, UpdateSourceTrigger=PropertyChanged}"/>
-                <Button Content="Рассчитать" Width="120" Height="30" Command="{Binding CalculateRevenueCommand}" Background="{StaticResource DarkGreenBrush}" Foreground="White" BorderThickness="0" Margin="0,0,15,0"/>
-                <Button Content="Экспортировать отчёт" Width="180" Height="30" Command="{Binding ExportCommand}" Background="Gray" Foreground="White" BorderThickness="0"/>
+                <TextBox Style="{StaticResource DateBoxStyle}" Margin="5,0,15,0"
+                         Text="{Binding DateTo, UpdateSourceTrigger=PropertyChanged}"
+                         PreviewTextInput="DateBox_PreviewTextInput"
+                         TextChanged="DateBox_TextChanged"/>
+                <Button Content="Рассчитать" Width="120" Height="30" Command="{Binding CalculateRevenueCommand}"
+                        Background="{StaticResource DarkGreenBrush}" Foreground="White" BorderThickness="0" Margin="0,0,15,0"/>
+                <Button Content="Экспорт в Excel" Width="150" Height="30" Command="{Binding ExportExcelCommand}"
+                        Background="#2E7D32" Foreground="White" BorderThickness="0" Margin="0,0,10,0"/>
+                <Button Content="Экспорт в PDF" Width="140" Height="30" Command="{Binding ExportPdfCommand}"
+                        Background="#C62828" Foreground="White" BorderThickness="0"/>
             </StackPanel>
 
-            <!-- Текст результата -->
-            <TextBlock Grid.Row="2" Margin="0,0,0,20" TextWrapping="Wrap">
-                <Run Text="Выручка за период " FontSize="18" Foreground="{StaticResource TextDarkBrush}"/>
-                <Run Text="{Binding PeriodText}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource DarkGreenBrush}"/>
-                <Run Text=" составила " FontSize="18" Foreground="{StaticResource TextDarkBrush}"/>
-                <Run Text="{Binding TotalRevenue, StringFormat={}{0:N2} руб.}" FontSize="22" FontWeight="Bold" Foreground="#E74C3C"/>
-            </TextBlock>
+            <!-- Блок результата с фоном -->
+            <Border Grid.Row="2" Background="{StaticResource TextLightMain}" Padding="20" CornerRadius="8"
+                    BorderBrush="{StaticResource OliveBrush}" BorderThickness="1" Margin="0,0,0,20">
+                <TextBlock TextWrapping="Wrap">
+                    <Run Text="Выручка за период " FontSize="16" Foreground="{StaticResource TextDarkBrush}"/>
+                    <Run Text="{Binding PeriodText}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource DarkGreenBrush}"/>
+                    <Run Text=" составила " FontSize="16" Foreground="{StaticResource TextDarkBrush}"/>
+                    <Run Text="{Binding TotalRevenue, StringFormat={}{0:N2} руб.}" FontSize="20" FontWeight="Bold" Foreground="#E74C3C"/>
+                    <LineBreak/>
+                    <Run Text="За период было выполнено " FontSize="16" Foreground="{StaticResource TextDarkBrush}"/>
+                    <Run Text="{Binding OrdersCount}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource ForPanel}"/>
+                    <Run Text=" заказов" FontSize="18" Foreground="{StaticResource TextDarkBrush}"/>
+                </TextBlock>
+            </Border>
 
-            <!-- Заглушка для графика и список заказов -->
+            <!-- Диаграмма и список заказов -->
             <Grid Grid.Row="3">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="200"/>
-                    <!-- Место под график -->
+                    <RowDefinition Height="250"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- Заглушка для графика -->
-                <Border Background="White" CornerRadius="8" BorderBrush="Gray" BorderThickness="1" Margin="0,0,0,20">
-                    <TextBlock Text="Место для графика" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray" FontSize="16"/>
+                <!-- Столбчатая диаграмма -->
+                <Border Background="White" CornerRadius="8" BorderBrush="Gray" BorderThickness="1" Margin="0,0,0,20" Padding="10">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding ChartBars}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="6,0" VerticalAlignment="Bottom" Width="50">
+                                        <TextBlock Text="{Binding Revenue, StringFormat={}{0:N0}}" FontSize="10"
+                                                   HorizontalAlignment="Center" Foreground="{StaticResource ForPanel}"/>
+                                        <Border Height="{Binding BarHeight}"
+                                                Background="{StaticResource OliveBrush}"
+                                                CornerRadius="3,3,0,0"
+                                                MinHeight="2"/>
+                                        <TextBlock Text="{Binding Label}" FontSize="10" HorizontalAlignment="Center"
+                                                   Foreground="Gray" Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
                 </Border>
 
                 <!-- Список заказов -->
-                <!-- Список отчётов (видим, когда IsReportListVisible = true) -->
-                <ScrollViewer Visibility="{Binding IsReportListVisible, Converter={StaticResource BoolToVis}}">
-                    <ItemsControl ItemsSource="{Binding AvailableReports}">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Orders}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <!-- Стиль строки как в корзине -->
-                                <Border Background="White" Margin="0,0,0,10" Padding="15" CornerRadius="5" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
-                                    <Border.InputBindings>
-                                        <MouseBinding MouseAction="LeftClick" 
-                                              Command="{Binding DataContext.OpenReportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
-                                              CommandParameter="{Binding}"/>
-                                    </Border.InputBindings>
+                                <Border Background="White" Margin="0,0,0,10" Padding="15" CornerRadius="5"
+                                        BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}"/>
-                                            <TextBlock Text="{Binding Description}" FontSize="14" Foreground="Gray" Margin="0,5,0,0"/>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding OrderId, StringFormat=Заказ №{0}}"
+                                                       FontSize="16" FontWeight="Bold"
+                                                       Foreground="{StaticResource TextDarkBrush}"/>
+                                            <TextBlock Text="{Binding CreatedAt, StringFormat={}{0:dd.MM.yyyy HH:mm}}"
+                                                       FontSize="12"
+                                                       Foreground="Gray"
+                                                       Margin="0,2,0,0"/>
                                         </StackPanel>
-                                        <TextBlock Grid.Column="1" Text="→" FontSize="20" VerticalAlignment="Center" Foreground="Gray"/>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                            <TextBlock Text="{Binding TotalCost, StringFormat=Сумма: {0:N2} ₽}"
+                                                       FontSize="14" Foreground="{StaticResource TextDarkBrush}" Margin="0,0,15,0"/>
+                                            <TextBlock Text="{Binding Revenue, StringFormat=Выручка: {0:N2} ₽}"
+                                                       FontSize="14" FontWeight="Bold" Foreground="{StaticResource ForPanel}"/>
+                                        </StackPanel>
                                     </Grid>
                                 </Border>
                             </DataTemplate>

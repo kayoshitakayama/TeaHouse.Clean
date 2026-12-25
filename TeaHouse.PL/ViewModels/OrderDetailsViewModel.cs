@@ -18,7 +18,7 @@ namespace TeaHouse.PL.ViewModels
             {
                 if (Order.DeliveryType == "Delivery")
                     return $"Доставка: {Order.DeliveryAddress}";
-                return $"Самовывоз: {Order.SalePointId}";
+                return $"Самовывоз: {Order.SalePointAddress}";
             }
         }
     }

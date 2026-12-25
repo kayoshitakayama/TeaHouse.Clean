@@ -11,6 +11,7 @@ namespace TeaHouse.Interfaces.DTO
         public int Id { get; set; }
         public int UserId { get; set; }
         public int? SalePointId { get; set; }
+        public string SalePointAddress { get; set; }
         public decimal TotalCost { get; set; }
         public string DeliveryAddress { get; set; }
         public string OrderStatus { get; set; }

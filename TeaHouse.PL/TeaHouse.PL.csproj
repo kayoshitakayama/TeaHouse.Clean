@@ -22,6 +22,7 @@
 		<PackageReference Include="Microsoft.Extensions.Caching.Abstractions" Version="3.1.32" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="3.1.32" />
 		<PackageReference Include="Microsoft.Extensions.Options" Version="3.1.32" />
+		<PackageReference Include="PDFsharp" Version="1.50.5147" />
 		<PackageReference Include="System.Buffers" Version="4.5.1" />
 		<PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.0" />
 		<PackageReference Include="System.Memory" Version="4.5.4" />

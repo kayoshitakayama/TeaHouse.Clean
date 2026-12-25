@@ -139,18 +139,18 @@ namespace TeaHouse.BLL.Services
                     return new OrderItemDto
                     {
                         ProductId = oi.ProductId,
+                        ProductName = prod?.Name,
                         Quantity = oi.Quantity,
-                        Price = oi.Price,
-                        ProductName = prod?.Name
+                        Price = oi.Price
                     };
                 })
                 .ToList();
 
-            // Для отображения названия товара в окне деталей можно догрузить Product
-            var products = _uow.Products.GetAll().ToDictionary(p => p.Id, p => p.Name);
-            foreach (var it in items)
+            string salePointAddress = null;
+            if (order.SalePointId.HasValue)
             {
-                // OrderItemDto не имеет Name — если нужно имя, см. п.1.3
+                var sp = _uow.SalePoints.GetById(order.SalePointId.Value);
+                salePointAddress = sp?.Address;
             }
 
             return new OrderDto
@@ -158,6 +158,7 @@ namespace TeaHouse.BLL.Services
                 Id = order.Id,
                 UserId = order.UserId,
                 SalePointId = order.SalePointId,
+                SalePointAddress = salePointAddress,
                 TotalCost = order.TotalCost,
                 DeliveryAddress = order.DeliveryAddress,
                 OrderStatus = order.OrderStatus,

@@ -46,6 +46,7 @@
     <Compile Include="DTO\CategoryDto.cs" />
     <Compile Include="DTO\CeremonyDto.cs" />
     <Compile Include="DTO\CeremonyScheduleDto.cs" />
+    <Compile Include="DTO\ChartBarDto.cs" />
     <Compile Include="DTO\EditProductDto.cs" />
     <Compile Include="DTO\MasterDto.cs" />
     <Compile Include="DTO\OrderCreateDto.cs" />
