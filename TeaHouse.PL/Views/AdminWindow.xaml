@@ -47,7 +47,7 @@
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15" Visibility="{Binding IsPeriodVisible, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="Укажите период:" VerticalAlignment="Center" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextLightMain}"/>
                     <TextBox Width="100" Height="30" Margin="10,0,0,0" Text="{Binding DateFrom, UpdateSourceTrigger=PropertyChanged}" ToolTip="ДД.ММ.ГГ"/>
-                    <TextBlock Text="—" VerticalAlignment="Center" Margin="5,0"/>
+                    <TextBlock Text="–" VerticalAlignment="Center" Margin="5,0"/>
                     <TextBox Width="100" Height="30" Text="{Binding DateTo, UpdateSourceTrigger=PropertyChanged}" ToolTip="ДД.ММ.ГГ"/>
                 </StackPanel>
 

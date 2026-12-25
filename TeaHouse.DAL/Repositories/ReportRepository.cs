@@ -93,5 +93,96 @@ namespace TeaHouse.DAL.Repositories
 
             return result;
         }
+
+        public AverageCheckReportDto GetAverageCheckReport(DateTime startDate, DateTime endDate)
+        {
+            var endExclusive = endDate.Date.AddDays(1);
+
+            var orders = _db.Orders
+                .Where(o => o.CreatedAt >= startDate.Date && o.CreatedAt < endExclusive)
+                .Select(o => new OrderRevenueDto
+                {
+                    OrderId = o.Id,
+                    CreatedAt = o.CreatedAt,
+                    TotalCost = o.TotalCost
+                })
+                .ToList();
+
+            int count = orders.Count;
+            decimal total = orders.Sum(o => o.TotalCost);
+
+            return new AverageCheckReportDto
+            {
+                DateFrom = startDate.Date,
+                DateTo = endDate.Date,
+                OrdersCount = count,
+                TotalCost = total,
+                AverageCheck = count > 0 ? total / count : 0m,
+                Orders = orders
+            };
+        }
+
+        public List<PopularProductDto> GetPopularProducts()
+        {
+            var grouped = _db.OrderItems
+                .GroupBy(oi => oi.ProductId)
+                .Select(g => new
+                {
+                    ProductId = g.Key,
+                    Count = g.Sum(x => x.Quantity)
+                })
+                .OrderByDescending(x => x.Count)
+                .ToList();
+
+            var products = _db.Products.ToList().ToDictionary(p => p.Id);
+            var categories = _db.Categories.ToList().ToDictionary(c => c.Id, c => c.Name);
+
+            return grouped
+                .Where(x => products.ContainsKey(x.ProductId))
+                .Select(x =>
+                {
+                    var p = products[x.ProductId];
+                    return new PopularProductDto
+                    {
+                        ProductId = x.ProductId,
+                        Name = p.Name,
+                        CategoryName = categories.TryGetValue(p.CategoryId, out var cn) ? cn : "",
+                        Price = p.SalePrice,
+                        PurchaseCount = x.Count
+                    };
+                })
+                .ToList();
+        }
+
+        public List<PopularSalePointDto> GetPopularSalePoints()
+        {
+            var grouped = _db.Orders
+                .Where(o => o.SalePointId != null)
+                .GroupBy(o => o.SalePointId.Value)
+                .Select(g => new
+                {
+                    SalePointId = g.Key,
+                    Count = g.Count()
+                })
+                .OrderByDescending(x => x.Count)
+                .ToList();
+
+            var points = _db.SalePoints.ToList().ToDictionary(p => p.Id);
+
+            return grouped
+                .Where(x => points.ContainsKey(x.SalePointId))
+                .Select(x =>
+                {
+                    var sp = points[x.SalePointId];
+                    return new PopularSalePointDto
+                    {
+                        SalePointId = x.SalePointId,
+                        Name = sp.Name,
+                        Address = sp.Address,
+                        OrdersCount = x.Count
+                    };
+                })
+                .ToList();
+        }
     }
 }

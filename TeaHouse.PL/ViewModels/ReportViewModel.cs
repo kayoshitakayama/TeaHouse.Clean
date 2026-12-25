@@ -19,7 +19,10 @@ namespace TeaHouse.PL.ViewModels
 
         public ObservableCollection<ReportItemDto> AvailableReports { get; } = new ObservableCollection<ReportItemDto>
         {
-            new ReportItemDto { Title = "Выручка за период", Description = "Расчёт выручки и список заказов", ReportType = "Revenue" }
+            new ReportItemDto { Title = "Выручка за период", Description = "Расчёт выручки и список заказов", ReportType = "Revenue" },
+            new ReportItemDto { Title = "Средний чек за период", Description = "Расчёт среднего чека и список заказов", ReportType = "AverageCheck" },
+            new ReportItemDto { Title = "Популярные товары", Description = "Товары по убыванию частоты покупок", ReportType = "PopularProducts" },
+            new ReportItemDto { Title = "Популярные точки продаж", Description = "Точки продаж по количеству заказов", ReportType = "PopularSalePoints" }
         };
 
         private ReportItemDto _selectedReport;
@@ -56,6 +59,8 @@ namespace TeaHouse.PL.ViewModels
         public ICommand ExportPdfCommand { get; }
         public ICommand BackToListCommand { get; }
 
+        public ICommand CalculateAverageCheckCommand { get; }
+
         public ReportViewModel(IUnitOfWork uow)
         {
             _uow = uow;
@@ -66,15 +71,39 @@ namespace TeaHouse.PL.ViewModels
                 {
                     SelectedReport = report;
                     IsReportListVisible = false;
-                    if (report.ReportType == "Revenue") IsRevenueReportVisible = true;
-                    CalculateRevenue();
+                    HideAllReports();
+
+                    switch (report.ReportType)
+                    {
+                        case "Revenue":
+                            IsRevenueReportVisible = true;
+                            CalculateRevenue();
+                            break;
+                        case "AverageCheck":
+                            IsAverageCheckVisible = true;
+                            CalculateAverageCheck();
+                            break;
+                        case "PopularProducts":
+                            IsPopularProductsVisible = true;
+                            LoadPopularProducts();
+                            break;
+                        case "PopularSalePoints":
+                            IsPopularSalePointsVisible = true;
+                            LoadPopularSalePoints();
+                            break;
+                    }
                 }
             });
 
             CalculateRevenueCommand = new RelayCommand(_ => CalculateRevenue());
             ExportExcelCommand = new RelayCommand(_ => Export("excel"));
             ExportPdfCommand = new RelayCommand(_ => Export("pdf"));
-            BackToListCommand = new RelayCommand(_ => { IsReportListVisible = true; IsRevenueReportVisible = false; });
+            BackToListCommand = new RelayCommand(_ =>
+            {
+                IsReportListVisible = true;
+                HideAllReports();
+            });
+            CalculateAverageCheckCommand = new RelayCommand(_ => CalculateAverageCheck());
         }
 
         private bool TryParseDates(out DateTime from, out DateTime to)
@@ -127,27 +156,43 @@ namespace TeaHouse.PL.ViewModels
 
         private void Export(string format)
         {
-            if (_currentReport == null)
-            {
-                MessageBox.Show("Сначала рассчитайте отчёт", "Ошибка");
-                return;
-            }
+            var reportType = SelectedReport?.ReportType;
+            if (reportType == null) return;
 
             var dlg = new SaveFileDialog
             {
                 Filter = format == "excel" ? "Excel (*.csv)|*.csv" : "PDF (*.pdf)|*.pdf",
-                FileName = $"Выручка_{_currentReport.DateFrom:ddMMyy}_{_currentReport.DateTo:ddMMyy}"
+                FileName = $"{SelectedReport.Title}_{DateTime.Now:ddMMyy}"
             };
 
-            if (dlg.ShowDialog() == true)
-            {
-                if (format == "excel")
-                    _exportService.ExportToExcel(_currentReport, dlg.FileName);
-                else
-                    _exportService.ExportToPdf(_currentReport, dlg.FileName);
+            if (dlg.ShowDialog() != true) return;
 
-                MessageBox.Show("Отчёт экспортирован", "Готово");
+            switch (reportType)
+            {
+                case "Revenue":
+                    if (_currentReport == null) { MessageBox.Show("Сначала рассчитайте отчёт"); return; }
+                    if (format == "excel") _exportService.ExportToExcel(_currentReport, dlg.FileName);
+                    else _exportService.ExportToPdf(_currentReport, dlg.FileName);
+                    break;
+
+                case "AverageCheck":
+                    if (_currentAverageCheck == null) { MessageBox.Show("Сначала рассчитайте отчёт"); return; }
+                    if (format == "excel") _exportService.ExportAverageCheckToExcel(_currentAverageCheck, dlg.FileName);
+                    else _exportService.ExportAverageCheckToPdf(_currentAverageCheck, dlg.FileName);
+                    break;
+
+                case "PopularProducts":
+                    if (format == "excel") _exportService.ExportPopularProductsToExcel(PopularProducts.ToList(), dlg.FileName);
+                    else _exportService.ExportPopularProductsToPdf(PopularProducts.ToList(), dlg.FileName);
+                    break;
+
+                case "PopularSalePoints":
+                    if (format == "excel") _exportService.ExportPopularSalePointsToExcel(PopularSalePoints.ToList(), dlg.FileName);
+                    else _exportService.ExportPopularSalePointsToPdf(PopularSalePoints.ToList(), dlg.FileName);
+                    break;
             }
+
+            MessageBox.Show("Отчёт экспортирован", "Готово");
         }
 
         public ObservableCollection<ChartBarDto> ChartBars { get; set; } = new ObservableCollection<ChartBarDto>();
@@ -165,6 +210,60 @@ namespace TeaHouse.PL.ViewModels
                     BarHeight = max > 0 ? Math.Max(2, (double)(p.Revenue / max) * maxHeight) : 2
                 }));
             OnPropertyChanged(nameof(ChartBars));
+        }
+
+        private bool _isAverageCheckVisible;
+        public bool IsAverageCheckVisible { get => _isAverageCheckVisible; set { _isAverageCheckVisible = value; OnPropertyChanged(); } }
+
+        private bool _isPopularProductsVisible;
+        public bool IsPopularProductsVisible { get => _isPopularProductsVisible; set { _isPopularProductsVisible = value; OnPropertyChanged(); } }
+
+        private bool _isPopularSalePointsVisible;
+        public bool IsPopularSalePointsVisible { get => _isPopularSalePointsVisible; set { _isPopularSalePointsVisible = value; OnPropertyChanged(); } }
+
+        private AverageCheckReportDto _currentAverageCheck;
+        public ObservableCollection<OrderRevenueDto> AverageCheckOrders { get; set; } = new ObservableCollection<OrderRevenueDto>();
+
+        public ObservableCollection<PopularProductDto> PopularProducts { get; set; } = new ObservableCollection<PopularProductDto>();
+        public ObservableCollection<PopularSalePointDto> PopularSalePoints { get; set; } = new ObservableCollection<PopularSalePointDto>();
+
+        private decimal _averageCheck;
+        public decimal AverageCheck { get => _averageCheck; set { _averageCheck = value; OnPropertyChanged(); } }
+
+        private decimal _totalCost;
+        public decimal TotalCost { get => _totalCost; set { _totalCost = value; OnPropertyChanged(); } }
+
+        private void HideAllReports()
+        {
+            IsRevenueReportVisible = false;
+            IsAverageCheckVisible = false;
+            IsPopularProductsVisible = false;
+            IsPopularSalePointsVisible = false;
+        }
+
+        private void CalculateAverageCheck()
+        {
+            if (!TryParseDates(out var from, out var to)) return;
+
+            _currentAverageCheck = _uow.Reports.GetAverageCheckReport(from, to);
+            OrdersCount = _currentAverageCheck.OrdersCount;
+            TotalCost = _currentAverageCheck.TotalCost;
+            AverageCheck = _currentAverageCheck.AverageCheck;
+            PeriodText = $"с {from:dd.MM.yyyy} по {to:dd.MM.yyyy}";
+            AverageCheckOrders = new ObservableCollection<OrderRevenueDto>(_currentAverageCheck.Orders);
+            OnPropertyChanged(nameof(AverageCheckOrders));
+        }
+
+        private void LoadPopularProducts()
+        {
+            PopularProducts = new ObservableCollection<PopularProductDto>(_uow.Reports.GetPopularProducts());
+            OnPropertyChanged(nameof(PopularProducts));
+        }
+
+        private void LoadPopularSalePoints()
+        {
+            PopularSalePoints = new ObservableCollection<PopularSalePointDto>(_uow.Reports.GetPopularSalePoints());
+            OnPropertyChanged(nameof(PopularSalePoints));
         }
     }
 }

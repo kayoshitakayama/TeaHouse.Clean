@@ -29,7 +29,6 @@ namespace TeaHouse.BLL.Services
             foreach (var p in report.ChartPoints)
                 sb.AppendLine($"{p.Label};{p.Revenue:N2}");
 
-            // UTF-8 with BOM для корректного открытия в Excel
             File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
         }
 
@@ -102,5 +101,92 @@ namespace TeaHouse.BLL.Services
 
         private static string EscapePdf(string s) =>
             s.Replace("\\", "\\\\").Replace("(", "\\(").Replace(")", "\\)");
+
+        public void ExportAverageCheckToExcel(AverageCheckReportDto report, string path)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine($"Период;с {report.DateFrom:dd.MM.yyyy} по {report.DateTo:dd.MM.yyyy}");
+            sb.AppendLine($"Всего заказов;{report.OrdersCount}");
+            sb.AppendLine($"Сумма заказов;{report.TotalCost:N2}");
+            sb.AppendLine($"Средний чек;{report.AverageCheck:N2}");
+            sb.AppendLine();
+            sb.AppendLine("Дата;Номер заказа;Стоимость заказа");
+            foreach (var o in report.Orders)
+                sb.AppendLine($"{o.CreatedAt:dd.MM.yyyy HH:mm};{o.OrderId};{o.TotalCost:N2}");
+            File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
+        }
+
+        public void ExportAverageCheckToPdf(AverageCheckReportDto report, string path)
+        {
+            var doc = new PdfDocument();
+            var page = doc.AddPage();
+            using (var gfx = XGraphics.FromPdfPage(page))
+            {
+                var font = new XFont("Arial", 12, XFontStyle.Regular);
+                var y = 40;
+                gfx.DrawString("Отчёт по среднему чеку за период", font, XBrushes.Black, 40, y); y += 25;
+                gfx.DrawString($"Период: {report.DateFrom:dd.MM.yyyy} — {report.DateTo:dd.MM.yyyy}", font, XBrushes.Black, 40, y); y += 20;
+                gfx.DrawString($"Всего заказов: {report.OrdersCount}", font, XBrushes.Black, 40, y); y += 20;
+                gfx.DrawString($"Сумма заказов: {report.TotalCost:N2} руб.", font, XBrushes.Black, 40, y); y += 20;
+                gfx.DrawString($"Средний чек: {report.AverageCheck:N2} руб.", font, XBrushes.Black, 40, y);
+            }
+            doc.Save(path);
+        }
+
+        public void ExportPopularProductsToExcel(List<PopularProductDto> list, string path)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("Название;Категория;Цена;Количество покупок");
+            foreach (var p in list)
+                sb.AppendLine($"{p.Name};{p.CategoryName};{p.Price:N2};{p.PurchaseCount}");
+            File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
+        }
+
+        public void ExportPopularProductsToPdf(List<PopularProductDto> list, string path)
+        {
+            var doc = new PdfDocument();
+            var page = doc.AddPage();
+            using (var gfx = XGraphics.FromPdfPage(page))
+            {
+                var font = new XFont("Arial", 11, XFontStyle.Regular);
+                var y = 40;
+                gfx.DrawString("Популярные товары", font, XBrushes.Black, 40, y); y += 25;
+                foreach (var p in list)
+                {
+                    gfx.DrawString($"{p.Name} ({p.CategoryName}) — {p.Price:N2} руб. — {p.PurchaseCount} шт.", font, XBrushes.Black, 40, y);
+                    y += 18;
+                    if (y > 800) { page = doc.AddPage(); y = 40; }
+                }
+            }
+            doc.Save(path);
+        }
+
+        public void ExportPopularSalePointsToExcel(List<PopularSalePointDto> list, string path)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("Номер;Адрес;Количество заказов");
+            foreach (var p in list)
+                sb.AppendLine($"{p.SalePointId};{p.Address};{p.OrdersCount}");
+            File.WriteAllText(path, sb.ToString(), Encoding.UTF8);
+        }
+
+        public void ExportPopularSalePointsToPdf(List<PopularSalePointDto> list, string path)
+        {
+            var doc = new PdfDocument();
+            var page = doc.AddPage();
+            using (var gfx = XGraphics.FromPdfPage(page))
+            {
+                var font = new XFont("Arial", 11, XFontStyle.Regular);
+                var y = 40;
+                gfx.DrawString("Популярные точки продаж", font, XBrushes.Black, 40, y); y += 25;
+                foreach (var p in list)
+                {
+                    gfx.DrawString($"Точка №{p.SalePointId}: {p.Address} — {p.OrdersCount} зак.", font, XBrushes.Black, 40, y);
+                    y += 18;
+                    if (y > 800) { page = doc.AddPage(); y = 40; }
+                }
+            }
+            doc.Save(path);
+        }
     }
 }

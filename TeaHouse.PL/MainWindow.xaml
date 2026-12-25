@@ -308,7 +308,7 @@
                            Foreground="{StaticResource TextDarkBrush}"/>
                             <TextBox Width="100" Height="30" Margin="10,0,0,0"
                          Text="{Binding ProfileDateFrom, UpdateSourceTrigger=PropertyChanged}" ToolTip="ДД.ММ.ГГ"/>
-                            <TextBlock Text="—" VerticalAlignment="Center" Margin="5,0"/>
+                            <TextBlock Text="–" VerticalAlignment="Center" Margin="5,0"/>
                             <TextBox Width="100" Height="30"
                          Text="{Binding ProfileDateTo, UpdateSourceTrigger=PropertyChanged}" ToolTip="ДД.ММ.ГГ"/>
                         </StackPanel>

@@ -34,7 +34,7 @@
             </ItemsControl>
         </ScrollViewer>
 
-        <!-- Содержимое отчёта -->
+        <!-- Выручка -->
         <Grid Visibility="{Binding IsRevenueReportVisible, Converter={StaticResource BoolToVis}}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -154,6 +154,183 @@
                     </ItemsControl>
                 </ScrollViewer>
             </Grid>
+        </Grid>
+
+        <!-- Средний чек -->
+        <Grid Visibility="{Binding IsAverageCheckVisible, Converter={StaticResource BoolToVis}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                <Button Content="← Назад" Width="80" Height="30" Command="{Binding BackToListCommand}"
+                Background="{StaticResource SandBrush}" BorderThickness="0" Margin="0,0,15,0"/>
+                <TextBlock Text="Средний чек за период" FontSize="24" FontWeight="Bold"
+                   Foreground="{StaticResource TextDarkBrush}" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,20">
+                <TextBlock Text="Период с:" VerticalAlignment="Center" FontSize="16"/>
+                <TextBox Style="{StaticResource DateBoxStyle}" Margin="5,0,15,0"
+                 Text="{Binding DateFrom, UpdateSourceTrigger=PropertyChanged}"
+                 PreviewTextInput="DateBox_PreviewTextInput" TextChanged="DateBox_TextChanged"/>
+                <TextBlock Text="по:" VerticalAlignment="Center" FontSize="16"/>
+                <TextBox Style="{StaticResource DateBoxStyle}" Margin="5,0,15,0"
+                 Text="{Binding DateTo, UpdateSourceTrigger=PropertyChanged}"
+                 PreviewTextInput="DateBox_PreviewTextInput" TextChanged="DateBox_TextChanged"/>
+                <Button Content="Рассчитать" Width="120" Height="30" Command="{Binding CalculateAverageCheckCommand}"
+                Background="{StaticResource DarkGreenBrush}" Foreground="White" BorderThickness="0" Margin="0,0,15,0"/>
+                <Button Content="Экспорт в Excel" Width="150" Height="30" Command="{Binding ExportExcelCommand}"
+                Background="#2E7D32" Foreground="White" BorderThickness="0" Margin="0,0,10,0"/>
+                <Button Content="Экспорт в PDF" Width="140" Height="30" Command="{Binding ExportPdfCommand}"
+                Background="#C62828" Foreground="White" BorderThickness="0"/>
+            </StackPanel>
+
+            <Border Grid.Row="2" Background="{StaticResource TextLightMain}" Padding="20" CornerRadius="8"
+            BorderBrush="{StaticResource OliveBrush}" BorderThickness="1" Margin="0,0,0,20">
+                <TextBlock TextWrapping="Wrap">
+            <Run Text="Средний чек за период " FontSize="16" Foreground="{StaticResource TextDarkBrush}"/>
+            <Run Text="{Binding PeriodText}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource DarkGreenBrush}"/>
+            <Run Text=" составил " FontSize="16" Foreground="{StaticResource TextDarkBrush}"/>
+            <Run Text="{Binding AverageCheck, StringFormat={}{0:N2} руб.}" FontSize="20" FontWeight="Bold" Foreground="#E74C3C"/>
+            <LineBreak/>
+            <Run Text="За период выполнено " FontSize="16"/>
+            <Run Text="{Binding OrdersCount}" FontSize="18" FontWeight="Bold"/>
+            <Run Text=" заказов на сумму " FontSize="16"/>
+            <Run Text="{Binding TotalCost, StringFormat={}{0:N2} руб.}" FontSize="18" FontWeight="Bold"/>
+                </TextBlock>
+            </Border>
+
+            <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding AverageCheckOrders}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White" Margin="0,0,0,10" Padding="15" CornerRadius="5"
+                            BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding OrderId, StringFormat=Заказ №{0}}" FontSize="16" FontWeight="Bold"
+                                           Foreground="{StaticResource TextDarkBrush}"/>
+                                        <TextBlock Text="{Binding CreatedAt, StringFormat={}{0:dd.MM.yyyy HH:mm}}" FontSize="12"
+                                           Foreground="Gray" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding TotalCost, StringFormat={}{0:N2} ₽}"
+                                       FontSize="14" FontWeight="Bold" Foreground="{StaticResource ForPanel}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Популярные товары -->
+        <Grid Visibility="{Binding IsPopularProductsVisible, Converter={StaticResource BoolToVis}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                <Button Content="← Назад" Width="80" Height="30" Command="{Binding BackToListCommand}"
+                Background="{StaticResource SandBrush}" BorderThickness="0" Margin="0,0,15,0"/>
+                <TextBlock Text="Популярные товары" FontSize="24" FontWeight="Bold"
+                   Foreground="{StaticResource TextDarkBrush}" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
+                <Button Content="Экспорт в Excel" Width="150" Height="30" Command="{Binding ExportExcelCommand}"
+                Background="#2E7D32" Foreground="White" BorderThickness="0" Margin="0,0,10,0"/>
+                <Button Content="Экспорт в PDF" Width="140" Height="30" Command="{Binding ExportPdfCommand}"
+                Background="#C62828" Foreground="White" BorderThickness="0"/>
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding PopularProducts}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White" Margin="0,0,0,10" Padding="15" CornerRadius="5"
+                            BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="130"/>
+                                        <ColumnDefinition Width="120"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold"
+                                           Foreground="{StaticResource TextDarkBrush}"/>
+                                        <TextBlock Text="{Binding CategoryName}" FontSize="12"
+                                           Foreground="Gray" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding Price, StringFormat={}{0:N2} ₽}"
+                                       VerticalAlignment="Center" FontSize="14" Foreground="{StaticResource ForPanel}"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding PurchaseCount, StringFormat=Куплено: {0} шт.}"
+                                       VerticalAlignment="Center" FontSize="14" FontWeight="Bold"
+                                       HorizontalAlignment="Right" Foreground="{StaticResource TextDarkBrush}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- Популярные точки продаж -->
+        <Grid Visibility="{Binding IsPopularSalePointsVisible, Converter={StaticResource BoolToVis}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                <Button Content="← Назад" Width="80" Height="30" Command="{Binding BackToListCommand}"
+                Background="{StaticResource SandBrush}" BorderThickness="0" Margin="0,0,15,0"/>
+                <TextBlock Text="Популярные точки продаж" FontSize="24" FontWeight="Bold"
+                   Foreground="{StaticResource TextDarkBrush}" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
+                <Button Content="Экспорт в Excel" Width="150" Height="30" Command="{Binding ExportExcelCommand}"
+                Background="#2E7D32" Foreground="White" BorderThickness="0" Margin="0,0,10,0"/>
+                <Button Content="Экспорт в PDF" Width="140" Height="30" Command="{Binding ExportPdfCommand}"
+                Background="#C62828" Foreground="White" BorderThickness="0"/>
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding PopularSalePoints}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White" Margin="0,0,0,10" Padding="15" CornerRadius="5"
+                            BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="140"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding SalePointId, StringFormat=Точка №{0}}" FontSize="16" FontWeight="Bold"
+                                       Foreground="{StaticResource TextDarkBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Address}" FontSize="16"
+                                       VerticalAlignment="Center" Foreground="{StaticResource TextDarkBrush}"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding OrdersCount, StringFormat=Заказов: {0}}"
+                                       VerticalAlignment="Center" FontSize="14" FontWeight="Bold"
+                                       HorizontalAlignment="Right" Foreground="{StaticResource ForPanel}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
         </Grid>
     </Grid>
 </UserControl>

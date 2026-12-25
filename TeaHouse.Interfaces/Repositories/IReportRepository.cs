@@ -8,5 +8,8 @@ namespace TeaHouse.Interfaces.Repositories
     {
         List<OrderDto> GetOrdersForPeriod(DateTime startDate, DateTime endDate);
         RevenueReportDto GetRevenueReport(DateTime startDate, DateTime endDate);
+        AverageCheckReportDto GetAverageCheckReport(DateTime startDate, DateTime endDate);
+        List<PopularProductDto> GetPopularProducts();
+        List<PopularSalePointDto> GetPopularSalePoints();
     }
 }

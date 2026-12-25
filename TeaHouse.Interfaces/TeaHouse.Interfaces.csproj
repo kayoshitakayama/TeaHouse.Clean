@@ -41,6 +41,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DTO\AverageCheckReportDto.cs" />
     <Compile Include="DTO\BookingDto.cs" />
     <Compile Include="DTO\CartItemDto.cs" />
     <Compile Include="DTO\CategoryDto.cs" />
@@ -52,6 +53,8 @@
     <Compile Include="DTO\OrderCreateDto.cs" />
     <Compile Include="DTO\OrderDto.cs" />
     <Compile Include="DTO\OrderItemDto.cs" />
+    <Compile Include="DTO\PopularProductDto.cs" />
+    <Compile Include="DTO\PopularSalePointDto.cs" />
     <Compile Include="DTO\ReportItemDto.cs" />
     <Compile Include="DTO\RevenueReportDto.cs" />
     <Compile Include="DTO\SalePointDto.cs" />
