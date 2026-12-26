@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using TeaHouse.Domain.Entities;
+﻿using TeaHouse.Domain.Entities;
 
 namespace TeaHouse.Interfaces.Repositories
 {
+    // репозиторий абонементов
     public interface ISubscriptionRepository : IRepository<Subscription>
     {
     }

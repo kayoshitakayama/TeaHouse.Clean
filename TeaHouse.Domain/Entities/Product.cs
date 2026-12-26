@@ -1,36 +1,33 @@
-﻿using System;
-using System.ComponentModel.DataAnnotations.Schema;
-
-namespace TeaHouse.Domain.Entities
+﻿namespace TeaHouse.Domain.Entities
 {
-    [Table("products")]
+    // товар 
     public class Product
     {
-        [Column("id_product")]
+        // первичный ключ (Key не указан, EF определяет по имени Id)
         public int Id { get; set; }
 
-        [Column("id_category")]
+        // id категории товара
         public int CategoryId { get; set; }
 
-        [Column("name")]
+        // название товара
         public string Name { get; set; }
 
-        [Column("description")]
+        // описание товара
         public string Description { get; set; }
 
-        [Column("purchase_price")]
+        // закупочная цена
         public decimal PurchasePrice { get; set; }
 
-        [Column("sale_price")]
+        // цена продажи
         public decimal SalePrice { get; set; }
 
-        [Column("stock_quantity")]
+        // остаток на складе
         public int StockQuantity { get; set; }
 
-        [Column("is_active")]
+        // активен ли товар в каталоге
         public bool IsActive { get; set; }
 
-        [Column("image_path")]
+        // путь к картинке товара
         public string ImagePath { get; set; }
     }
 }

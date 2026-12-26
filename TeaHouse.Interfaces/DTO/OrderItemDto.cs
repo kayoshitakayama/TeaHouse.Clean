@@ -1,16 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace TeaHouse.Interfaces.DTO
+﻿namespace TeaHouse.Interfaces.DTO
 {
+    // DTO позиции заказа
     public class OrderItemDto
     {
+        // id товара
         public int ProductId { get; set; }
+
+        // количество
         public int Quantity { get; set; }
+
+        // цена на момент заказа
         public decimal Price { get; set; }
+
+        // название товара (для отображения)
         public string ProductName { get; set; }
     }
 }

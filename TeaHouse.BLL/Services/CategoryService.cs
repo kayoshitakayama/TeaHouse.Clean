@@ -6,15 +6,19 @@ using TeaHouse.Interfaces.Services;
 
 namespace TeaHouse.BLL.Services
 {
+    // сервис категорий
     public class CategoryService : ICategoryService
     {
+        // единица работы
         private readonly IUnitOfWork _uow;
 
+        // конструктор
         public CategoryService(IUnitOfWork uow)
         {
             _uow = uow;
         }
 
+        // получить все категории в виде DTO
         public IEnumerable<CategoryDto> GetAllCategories()
         {
             return _uow.Categories.GetAll()

@@ -1,18 +1,24 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace TeaHouse.Interfaces.DTO
+﻿namespace TeaHouse.Interfaces.DTO
 {
+    // DTO чайной церемонии
     public class CeremonyDto
     {
+        // id церемонии
         public int Id { get; set; }
+
+        // название
         public string Name { get; set; }
+
+        // описание
         public string Description { get; set; }
+
+        // длительность в минутах
         public int Duration { get; set; }
+
+        // стоимость
         public decimal Price { get; set; }
+
+        // статус
         public string Status { get; set; }
     }
 }

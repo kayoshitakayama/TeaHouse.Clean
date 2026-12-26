@@ -1,5 +1,6 @@
-﻿using System.Windows;
-using TeaHouse.Interfaces;
+﻿using System;
+using System.Windows;
+using TeaHouse.Interfaces.DTO;
 using TeaHouse.Interfaces.Services;
 using TeaHouse.PL.ViewModels;
 using TeaHouse.PL.Views;
@@ -8,38 +9,54 @@ namespace TeaHouse.PL
 {
     public partial class MainWindow : Window
     {
-        private readonly MainViewModel _mainViewModel;
-        private readonly IUserService _userService;
-        private readonly IUnitOfWork _uow;
-        private readonly IProductService _productService;
-        private readonly IOrderService _orderService;
-        private readonly ICategoryService _categoryService;
+        #region Fields
 
-        public MainWindow(MainViewModel viewModel, IUserService userService, IUnitOfWork uow,
-                          IProductService productService, IOrderService orderService, ICategoryService categoryService)
+        // фабрики для создания окон и VM (передаются из DI)
+        private readonly Func<UserDto, MainViewModel> _mainVmFactory;
+        private readonly Func<MainViewModel, MainWindow> _mainWindowFactory;
+        private readonly Func<AdminWindow> _adminWindowFactory;
+        private readonly IUserService _userService;
+
+        #endregion
+
+        #region Constructor
+
+        // конструктор: только фабрики и сервис пользователя (без IUnitOfWork)
+        public MainWindow(
+            MainViewModel viewModel,
+            IUserService userService,
+            Func<UserDto, MainViewModel> mainVmFactory,
+            Func<MainViewModel, MainWindow> mainWindowFactory,
+            Func<AdminWindow> adminWindowFactory)
         {
             InitializeComponent();
-            _mainViewModel = viewModel;
+
             _userService = userService;
-            _uow = uow;
-            _productService = productService;
-            _orderService = orderService;
-            _categoryService = categoryService;
-            DataContext = _mainViewModel;
+            _mainVmFactory = mainVmFactory;
+            _mainWindowFactory = mainWindowFactory;
+            _adminWindowFactory = adminWindowFactory;
+
+            DataContext = viewModel;
         }
 
+        #endregion
+
+        #region Event Handlers
+
+        // вход как администратор
         private void BtnLoginAdmin_Click(object sender, RoutedEventArgs e)
         {
             var loginWindow = new LoginWindow(_userService, isAdmin: true);
             if (loginWindow.ShowDialog() == true)
             {
-                // Передаем все зависимости в AdminWindow
-                var adminWindow = new AdminWindow(_uow, _userService, _productService, _orderService, _categoryService);
+                // окно админа создаётся через DI-фабрику
+                var adminWindow = _adminWindowFactory();
                 adminWindow.Show();
                 this.Close();
             }
         }
 
+        // вход как клиент (демо)
         private void BtnLoginClient_Click(object sender, RoutedEventArgs e)
         {
             var loginWindow = new LoginWindow(_userService, isAdmin: false);
@@ -49,18 +66,22 @@ namespace TeaHouse.PL
             }
         }
 
+        // выход / смена пользователя
         private void BtnLogout_Click(object sender, RoutedEventArgs e)
         {
             var loginWindow = new LoginWindow(_userService, isAdmin: false,
                 prefillPhone: "9158324405", prefillPassword: "281106");
             loginWindow.ShowDialog();
 
-            // После успешного входа пересоздаём MainViewModel с новым пользователем
-            var newVm = new MainViewModel(_productService, _orderService, _userService, _categoryService,
-                                          loginWindow.AuthenticatedUser);
-            var newMain = new MainWindow(newVm, _userService, _uow, _productService, _orderService, _categoryService);
+            if (loginWindow.AuthenticatedUser == null) return;
+
+            // новая VM и новое окно — через фабрики
+            var newVm = _mainVmFactory(loginWindow.AuthenticatedUser);
+            var newMain = _mainWindowFactory(newVm);
             newMain.Show();
             this.Close();
         }
+
+        #endregion
     }
 }

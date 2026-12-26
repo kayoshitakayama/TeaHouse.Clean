@@ -1,15 +1,22 @@
 ﻿using System;
 using System.Collections.Generic;
-using TeaHouse.Interfaces.DTO;
+using TeaHouse.Domain.Entities;
 
 namespace TeaHouse.Interfaces.Repositories
 {
+    // репозиторий отчётов — возвращает только сущности/сырые данные
     public interface IReportRepository
     {
-        List<OrderDto> GetOrdersForPeriod(DateTime startDate, DateTime endDate);
-        RevenueReportDto GetRevenueReport(DateTime startDate, DateTime endDate);
-        AverageCheckReportDto GetAverageCheckReport(DateTime startDate, DateTime endDate);
-        List<PopularProductDto> GetPopularProducts();
-        List<PopularSalePointDto> GetPopularSalePoints();
+        // заказы за период (с позициями и товарами)
+        List<Order> GetOrdersForPeriod(DateTime startDate, DateTime endDate);
+
+        // позиции заказов за период (для выручки)
+        List<OrderItem> GetOrderItemsForPeriod(DateTime startDate, DateTime endDate);
+
+        // агрегат: productId -> суммарное количество
+        List<(int ProductId, int Quantity)> GetProductPurchaseCounts();
+
+        // агрегат: salePointId -> количество заказов
+        List<(int SalePointId, int OrdersCount)> GetSalePointOrderCounts();
     }
 }

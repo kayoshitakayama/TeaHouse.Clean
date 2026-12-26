@@ -1,0 +1,50 @@
+﻿<Window x:Class="TeaHouse.PL.Views.EntityEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Редактирование записи" Height="550" Width="470"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Fields}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,0,0,10">
+                            <TextBlock Text="{Binding Title}" Foreground="#210124" Margin="0,0,0,3"/>
+
+                            <!-- Обычное текстовое поле -->
+                            <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding IsEditable}"
+                                     Height="28"
+                                     GotFocus="TextBox_GotFocus"
+                                     Visibility="{Binding IsDropdown, Converter={StaticResource InverseBoolToVis}}"/>
+
+                            <!-- Выпадающий список -->
+                            <ComboBox ItemsSource="{Binding Options}"
+                                      SelectedItem="{Binding SelectedOption, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      DisplayMemberPath="Title"
+                                      Height="28"
+                                      Visibility="{Binding IsDropdown, Converter={StaticResource BoolToVis}}"/>
+
+                            <!-- Сообщение об ошибке под полем -->
+                            <TextBlock Text="{Binding ErrorText}"
+                                       Foreground="Red"
+                                       FontSize="11"
+                                       Margin="0,3,0,0"
+                                       Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+            <Button Content="ОК" Width="90" IsDefault="True" Click="BtnOk_Click" Margin="0,0,10,0"/>
+            <Button Content="Отмена" Width="90" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

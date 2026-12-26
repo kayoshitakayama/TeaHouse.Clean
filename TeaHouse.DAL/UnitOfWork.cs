@@ -7,6 +7,7 @@ namespace TeaHouse.DAL
 {
     public class UnitOfWork : IUnitOfWork
     {
+        // контекст БД
         private readonly TeaHouseDbContext _db;
 
         private IUserRepository _users;
@@ -22,11 +23,13 @@ namespace TeaHouse.DAL
         private IBookingRepository _bookings;
         private IReportRepository _reports;
 
+        // конструктор получает контекст через DI
         public UnitOfWork(TeaHouseDbContext db)
         {
             _db = db;
         }
 
+        // репозиторий пользователей
         public IUserRepository Users
         {
             get
@@ -36,6 +39,7 @@ namespace TeaHouse.DAL
             }
         }
 
+        // репозиторий товаров
         public IProductRepository Products
         {
             get
@@ -45,6 +49,7 @@ namespace TeaHouse.DAL
             }
         }
 
+        // репозиторий заказов
         public IOrderRepository Orders
         {
             get
@@ -54,6 +59,7 @@ namespace TeaHouse.DAL
             }
         }
 
+        // репозиторий позиций заказов
         public IOrderItemRepository OrderItems
         {
             get
@@ -63,6 +69,7 @@ namespace TeaHouse.DAL
             }
         }
 
+        // репозиторий точек продаж
         public ISalePointRepository SalePoints
         {
             get
@@ -72,6 +79,7 @@ namespace TeaHouse.DAL
             }
         }
 
+        // репозиторий категорий
         public ICategoryRepository Categories
         {
             get
@@ -81,6 +89,7 @@ namespace TeaHouse.DAL
             }
         }
 
+        // репозиторий мастеров
         public IMasterRepository Masters
         {
             get
@@ -90,6 +99,7 @@ namespace TeaHouse.DAL
             }
         }
 
+        // репозиторий абонементов
         public ISubscriptionRepository Subscriptions
         {
             get
@@ -99,6 +109,7 @@ namespace TeaHouse.DAL
             }
         }
 
+        // репозиторий церемоний
         public ICeremonyRepository Ceremonies
         {
             get
@@ -108,6 +119,7 @@ namespace TeaHouse.DAL
             }
         }
 
+        // репозиторий расписаний церемоний
         public ICeremonyScheduleRepository CeremonySchedules
         {
             get
@@ -117,6 +129,7 @@ namespace TeaHouse.DAL
             }
         }
 
+        // репозиторий бронирований
         public IBookingRepository Bookings
         {
             get
@@ -126,6 +139,7 @@ namespace TeaHouse.DAL
             }
         }
 
+        // репозиторий отчётов
         public IReportRepository Reports
         {
             get
@@ -135,11 +149,13 @@ namespace TeaHouse.DAL
             }
         }
 
+        // сохранить изменения
         public void Save()
         {
             _db.SaveChanges();
         }
 
+        // освободить контекст
         public void Dispose()
         {
             _db?.Dispose();

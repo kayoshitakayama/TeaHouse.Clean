@@ -1,28 +1,27 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-
-namespace TeaHouse.Domain.Entities
+﻿namespace TeaHouse.Domain.Entities
 {
-    [Table("order_items")]
+    // позиция заказа (один товар в заказе)
     public class OrderItem
     {
-        [Key]
-        [Column("id_order_item")]
+        // первичный ключ
         public int Id { get; set; }
 
-        [Column("id_order")]
+        // id заказа
         public int OrderId { get; set; }
 
-        [Column("id_product")]
+        // id товара
         public int ProductId { get; set; }
 
-        [Column("quantity")]
+        // количество единиц товара
         public int Quantity { get; set; }
 
-        [Column("price")]
+        // цена на момент заказа
         public decimal Price { get; set; }
 
+        // навигация на товар
         public virtual Product Product { get; set; }
 
+        // навигация на заказ (нужна для запросов вида i.Order.CreatedAt)
+        public virtual Order Order { get; set; }
     }
 }

@@ -1,27 +1,26 @@
 ﻿using System;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TeaHouse.Domain.Entities
 {
-    [Table("users")]
+    // пользователь системы
     public class User
     {
-        [Column("id_user")]
+        // первичный ключ
         public int Id { get; set; }
 
-        [Column("phone")]
+        // телефон (используется как логин)
         public string Phone { get; set; }
 
-        [Column("password")]
+        // пароль 
         public string Password { get; set; }
 
-        [Column("role")]
+        // роль пользователя (admin, client)
         public string Role { get; set; }
 
-        [Column("full_name")]
+        // ФИО пользователя
         public string FullName { get; set; }
 
-        [Column("registration_date")]
+        // дата регистрации
         public DateTime RegistrationDate { get; set; }
     }
 }

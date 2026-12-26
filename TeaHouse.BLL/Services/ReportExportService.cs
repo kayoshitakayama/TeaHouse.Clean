@@ -1,15 +1,16 @@
-﻿using System;
+﻿using PdfSharp.Drawing;
+using PdfSharp.Pdf;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
 using TeaHouse.Interfaces.DTO;
-using PdfSharp.Drawing;
-using PdfSharp.Pdf;
+using TeaHouse.Interfaces.Services;
 
 namespace TeaHouse.BLL.Services
 {
-    public class ReportExportService
+    public class ReportExportService : IReportExportService
     {
         public void ExportToExcel(RevenueReportDto report, string path)
         {

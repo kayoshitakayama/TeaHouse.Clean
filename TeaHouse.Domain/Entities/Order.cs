@@ -1,38 +1,36 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TeaHouse.Domain.Entities
 {
-    [Table("orders")]
+    // заказ товаров
     public class Order
     {
-        [Key]
-        [Column("id_order")]
+        // первичный ключ
         public int Id { get; set; }
 
-        [Column("id_user")]
+        // id пользователя, сделавшего заказ
         public int UserId { get; set; }
 
-        [Column("id_sale_point")]
-        public int? SalePointId { get; set; } // Может быть null при доставке
+        // id точки продаж, null если доставка
+        public int? SalePointId { get; set; }
 
-        [Column("total_cost")]
+        // итоговая сумма заказа
         public decimal TotalCost { get; set; }
 
-        [Column("delivery_address")]
+        // адрес доставки (пусто если самовывоз)
         public string DeliveryAddress { get; set; } = string.Empty;
 
-        [Column("order_status")]
+        // статус заказа
         public string OrderStatus { get; set; }
 
-        [Column("created_at")]
+        // дата создания заказа
         public DateTime CreatedAt { get; set; }
 
-        [Column("delivery_type")]
+        // тип доставки (pickup, delivery и т.п.)
         public string DeliveryType { get; set; }
 
+        // позиции заказа
         public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
     }
 }

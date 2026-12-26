@@ -7,10 +7,10 @@
         WindowStartupLocation="CenterScreen">
     <Window.Background>
         <ImageBrush ImageSource="/TeaHouse.PL;component/Images/background1.jpeg"
-                        Stretch="UniformToFill"
-                        AlignmentX="Center"
-                        AlignmentY="Center"
-                        Opacity="0.85"/>
+                    Stretch="UniformToFill"
+                    AlignmentX="Center"
+                    AlignmentY="Center"
+                    Opacity="0.85"/>
     </Window.Background>
     <Grid>
         <Grid.ColumnDefinitions>
@@ -20,10 +20,13 @@
 
         <!-- Боковая панель -->
         <StackPanel Grid.Column="0" Background="{StaticResource ForPanel}">
-            <TextBlock Text="Тихий сад" FontSize="32" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" HorizontalAlignment="Center" Margin="0,30,0,40"/>
+            <TextBlock Text="Тихий сад" FontSize="32" FontWeight="Bold"
+                       Foreground="{StaticResource TextDarkBrush}"
+                       HorizontalAlignment="Center" Margin="0,30,0,40"/>
             <Button Content="Просмотр таблиц" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowTablesCommand}"/>
             <Button Content="Просмотр отчётов" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowReportsCommand}"/>
-            <Button Content="Войти как клиент" Style="{StaticResource NavButtonStyle}" Click="BtnLoginClient_Click" Margin="0,390,0,0"/>
+            <Button Content="Войти как клиент" Style="{StaticResource NavButtonStyle}"
+                    Click="BtnLoginClient_Click" Margin="0,390,0,0"/>
         </StackPanel>
 
         <!-- Рабочая область -->
@@ -39,28 +42,48 @@
 
                 <!-- Выбор таблицы -->
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                    <TextBlock Text="Выберите таблицу:" FontSize="32" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource TextLightMain}"/>
-                    <ComboBox Width="200" Height="30" Margin="15,0,0,0" ItemsSource="{Binding TableNames}" SelectedItem="{Binding SelectedTable}" Background="White"/>
+                    <TextBlock Text="Выберите таблицу:" FontSize="32" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Foreground="{StaticResource TextLightMain}"/>
+                    <ComboBox Width="200" Height="30" Margin="15,0,0,0"
+                              ItemsSource="{Binding Tables}"
+                              SelectedItem="{Binding SelectedTable}"
+                              DisplayMemberPath="Title"
+                              Background="White"/>
                 </StackPanel>
 
                 <!-- Период (для orders) -->
-                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15" Visibility="{Binding IsPeriodVisible, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="Укажите период:" VerticalAlignment="Center" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextLightMain}"/>
-                    <TextBox Width="100" Height="30" Margin="10,0,0,0" Text="{Binding DateFrom, UpdateSourceTrigger=PropertyChanged}" ToolTip="ДД.ММ.ГГ"/>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15"
+                            Visibility="{Binding IsPeriodVisible, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="Укажите период:" VerticalAlignment="Center" FontSize="16"
+                               FontWeight="Bold" Foreground="{StaticResource TextLightMain}"/>
+                    <DatePicker Width="120" Height="30" Margin="10,0,0,0"
+                                SelectedDate="{Binding DateFrom, UpdateSourceTrigger=PropertyChanged}"/>
                     <TextBlock Text="–" VerticalAlignment="Center" Margin="5,0"/>
-                    <TextBox Width="100" Height="30" Text="{Binding DateTo, UpdateSourceTrigger=PropertyChanged}" ToolTip="ДД.ММ.ГГ"/>
+                    <DatePicker Width="120" Height="30"
+                                SelectedDate="{Binding DateTo, UpdateSourceTrigger=PropertyChanged}"/>
                 </StackPanel>
 
                 <!-- DataGrid -->
-                <DataGrid Grid.Row="2" ItemsSource="{Binding CurrentTableData}" AutoGenerateColumns="True" IsReadOnly="True" Background="White" RowBackground="White" AlternatingRowBackground="#F5F5F5"/>
+                <DataGrid Grid.Row="2"
+                          ItemsSource="{Binding CurrentTableData}"
+                          SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+                          AutoGenerateColumns="True"
+                          IsReadOnly="True"
+                          Background="White"
+                          RowBackground="White"
+                          AlternatingRowBackground="#F5F5F5"/>
 
-                <!-- Кнопки (неактивны) -->
+                <!-- Кнопки CRUD -->
                 <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,15,0,0">
-                    <Button Content="Добавить" Width="110" Height="35" Margin="0,0,10,0" IsEnabled="False"/>
-                    <Button Content="Редактировать" Width="110" Height="35" Margin="0,0,10,0" IsEnabled="False"/>
-                    <Button Content="Удалить" Width="110" Height="35" IsEnabled="False"/>
+                    <Button Content="Добавить" Width="110" Height="35" Margin="0,0,10,0"
+                            Command="{Binding AddCommand}"/>
+                    <Button Content="Редактировать" Width="110" Height="35" Margin="0,0,10,0"
+                            Command="{Binding EditCommand}"/>
+                    <Button Content="Удалить" Width="110" Height="35"
+                            Command="{Binding DeleteCommand}"/>
                 </StackPanel>
             </Grid>
+
             <!-- Панель отчётов -->
             <Grid Visibility="{Binding IsTablesVisible, Converter={StaticResource InverseBoolToVis}}">
                 <Grid.RowDefinitions>
@@ -68,11 +91,9 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- Заголовок -->
-                <TextBlock Grid.Row="0" Text="Просмотр отчётов" FontSize="32" FontWeight="SemiBold" 
+                <TextBlock Grid.Row="0" Text="Просмотр отчётов" FontSize="32" FontWeight="SemiBold"
                            Foreground="{StaticResource TextLightMain}" Margin="0,0,0,15"/>
 
-                <!-- ContentControl с DataTemplate -->
                 <ContentControl Grid.Row="1" Content="{Binding ReportVM}">
                     <ContentControl.Resources>
                         <DataTemplate DataType="{x:Type viewModels:ReportViewModel}">

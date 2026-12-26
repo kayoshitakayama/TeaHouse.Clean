@@ -1,38 +1,36 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TeaHouse.Domain.Entities
 {
-    [Table("subscriptions")]
+    // абонемент пользователя на посещение церемоний
     public class Subscription
     {
-        [Key]
-        [Column("id_subscription")]
+        // первичный ключ
         public int Id { get; set; }
 
-        [Column("id_user")]
+        // id владельца абонемента
         public int UserId { get; set; }
 
-        [Column("start_date")]
+        // дата начала действия
         public DateTime StartDate { get; set; }
 
-        [Column("end_date")]
+        // дата окончания действия
         public DateTime EndDate { get; set; }
 
-        [Column("total_visits")]
+        // всего посещений по абонементу
         public int TotalVisits { get; set; }
 
-        [Column("remaining_visits")]
+        // сколько посещений осталось
         public int RemainingVisits { get; set; }
 
-        [Column("status")]
+        // статус абонемента
         public string Status { get; set; }
 
-        [ForeignKey("UserId")]
+        // навигация на пользователя
         public virtual User User { get; set; }
 
+        // брони по этому абонементу
         public virtual ICollection<Booking> Bookings { get; set; }
     }
 }

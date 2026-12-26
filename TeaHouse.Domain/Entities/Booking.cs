@@ -4,38 +4,38 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TeaHouse.Domain.Entities
 {
+    // сущность бронирования церемонии
     [Table("bookings")]
     public class Booking
     {
-        [Key]
-        [Column("id_booking")]
+        // первичный ключ
         public int Id { get; set; }
 
-        [Column("id_user")]
+        // id пользователя, который записался
         public int UserId { get; set; }
 
-        [Column("id_schedule")]
+        // id расписания церемонии
         public int ScheduleId { get; set; }
 
-        [Column("id_subscription")]
-        public int? SubscriptionId { get; set; } // Может быть null
+        // id абонемента, может быть null если бронь без абонемента
+        public int? SubscriptionId { get; set; }
 
-        [Column("booking_type")]
+        // тип бронирования
         public string BookingType { get; set; }
 
-        [Column("status")]
+        // статус брони (active, cancelled и т.п.)
         public string Status { get; set; }
 
-        [Column("created_at")]
+        // дата создания брони
         public DateTime CreatedAt { get; set; }
 
-        [ForeignKey("UserId")]
+        // навигация на пользователя
         public virtual User User { get; set; }
 
-        [ForeignKey("ScheduleId")]
+        // навигация на расписание
         public virtual CeremonySchedule Schedule { get; set; }
 
-        [ForeignKey("SubscriptionId")]
+        // навигация на абонемент (может быть null)
         public virtual Subscription Subscription { get; set; }
     }
 }

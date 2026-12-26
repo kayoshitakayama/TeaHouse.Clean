@@ -1,26 +1,25 @@
 ﻿using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-
 namespace TeaHouse.Domain.Entities
 {
-    [Table("sale_points")]
+    // точка продаж 
     public class SalePoint
     {
-        [Key]
-        [Column("id_sale_point")]
+        // первичный ключ
         public int Id { get; set; }
 
-        [Column("name")]
+        // название точки
         public string Name { get; set; }
 
-        [Column("address")]
+        // адрес точки
         public string Address { get; set; }
 
-        [Column("is_active")]
+        // работает ли точка
         public bool IsActive { get; set; }
 
+        // заказы, привязанные к точке
         public virtual ICollection<Order> Orders { get; set; }
+
+        // расписания церемоний в этой точке
         public virtual ICollection<CeremonySchedule> CeremonySchedules { get; set; }
     }
 }

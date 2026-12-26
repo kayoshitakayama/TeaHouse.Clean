@@ -8,18 +8,25 @@ using TeaHouse.Interfaces.Services;
 
 namespace TeaHouse.BLL.Services
 {
+    // сервис заказов
     public class OrderService : IOrderService
     {
+        // единица работы
         private readonly IUnitOfWork _uow;
 
+        // порог бесплатной доставки
+        private const decimal FreeDeliveryThreshold = 2000m;
+
+        // стоимость доставки
+        private const decimal DeliveryPrice = 300m;
+
+        // конструктор
         public OrderService(IUnitOfWork uow)
         {
             _uow = uow;
         }
 
-        private const decimal FreeDeliveryThreshold = 2000m;
-        private const decimal DeliveryPrice = 300m;
-
+        // рассчитать стоимость доставки
         public decimal CalculateDeliveryCost(string deliveryType, decimal itemsTotal)
         {
             if (deliveryType == "Delivery" && itemsTotal > 0 && itemsTotal < FreeDeliveryThreshold)
@@ -27,6 +34,7 @@ namespace TeaHouse.BLL.Services
             return 0m;
         }
 
+        // сколько осталось до бесплатной доставки
         public decimal CalculateAmountToFreeDelivery(string deliveryType, decimal itemsTotal)
         {
             if (deliveryType == "Delivery" && itemsTotal > 0 && itemsTotal < FreeDeliveryThreshold)
@@ -34,6 +42,7 @@ namespace TeaHouse.BLL.Services
             return 0m;
         }
 
+        // создать заказ
         public OrderDto CreateOrder(OrderCreateDto dto)
         {
             var user = _uow.Users.GetById(dto.UserId);
@@ -59,6 +68,7 @@ namespace TeaHouse.BLL.Services
             if (dto.DeliveryType == "Pickup" && order.SalePointId == null)
                 throw new Exception("Точка самовывоза обязательна");
 
+            // добавляем позиции и списываем остатки
             foreach (var itemDto in dto.Items)
             {
                 var product = _uow.Products.GetById(itemDto.ProductId);
@@ -76,6 +86,7 @@ namespace TeaHouse.BLL.Services
                 });
             }
 
+            // считаем сумму и доставку
             decimal itemsTotal = order.OrderItems.Sum(i => i.Price * i.Quantity);
             decimal delivery = CalculateDeliveryCost(dto.DeliveryType, itemsTotal);
             order.TotalCost = itemsTotal + delivery;
@@ -84,7 +95,7 @@ namespace TeaHouse.BLL.Services
             _uow.Save();
 
             return new OrderDto
-            { 
+            {
                 Id = order.Id,
                 UserId = order.UserId,
                 SalePointId = order.SalePointId,
@@ -96,6 +107,7 @@ namespace TeaHouse.BLL.Services
             };
         }
 
+        // список активных точек продаж для выбора
         public List<SalePointDto> GetSalePoints()
         {
             return _uow.SalePoints.GetAll()
@@ -104,6 +116,7 @@ namespace TeaHouse.BLL.Services
                 .ToList();
         }
 
+        // заказы пользователя
         public List<OrderDto> GetUserOrders(int userId)
         {
             return _uow.Orders.GetByUserId(userId)
@@ -121,11 +134,13 @@ namespace TeaHouse.BLL.Services
                 .ToList();
         }
 
+        // общая сумма потраченная пользователем
         public decimal GetUserTotalSpent(int userId)
         {
             return _uow.Orders.GetByUserId(userId).Sum(o => o.TotalCost);
         }
 
+        // детали заказа с позициями
         public OrderDto GetOrderDetails(int orderId)
         {
             var order = _uow.Orders.GetById(orderId);
@@ -167,6 +182,5 @@ namespace TeaHouse.BLL.Services
                 Items = items
             };
         }
-
     }
 }

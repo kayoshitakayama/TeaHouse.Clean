@@ -1,22 +1,20 @@
 ﻿using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TeaHouse.Domain.Entities
 {
-    [Table("categories")]
+    // категория товаров
     public class Category
     {
-        [Key]
-        [Column("id_category")]
+        // первичный ключ
         public int Id { get; set; }
 
-        [Column("name")]
+        // название категории
         public string Name { get; set; }
 
-        [Column("description")]
+        // описание категории
         public string Description { get; set; }
 
+        // товары в этой категории
         public virtual ICollection<Product> Products { get; set; }
     }
 }

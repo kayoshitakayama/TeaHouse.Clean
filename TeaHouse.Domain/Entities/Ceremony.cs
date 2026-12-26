@@ -1,31 +1,29 @@
 ﻿using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TeaHouse.Domain.Entities
 {
-    [Table("ceremonies")]
+    // сущность чайной церемонии
     public class Ceremony
     {
-        [Key]
-        [Column("id_ceremony")]
+        // первичный ключ
         public int Id { get; set; }
 
-        [Column("name")]
+        // название церемонии
         public string Name { get; set; }
 
-        [Column("description")]
+        // описание церемонии
         public string Description { get; set; }
 
-        [Column("duration")]
+        // длительность в минутах
         public int Duration { get; set; }
 
-        [Column("price")]
+        // стоимость церемонии
         public decimal Price { get; set; }
 
-        [Column("status")]
+        // статус (active, archived и т.п.)
         public string Status { get; set; }
 
+        // расписания этой церемонии
         public virtual ICollection<CeremonySchedule> CeremonySchedules { get; set; }
     }
 }

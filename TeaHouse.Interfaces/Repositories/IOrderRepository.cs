@@ -1,13 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TeaHouse.Domain.Entities;
-using TeaHouse.Interfaces.DTO;
-using TeaHouse.Interfaces.Repositories;
 
 namespace TeaHouse.Interfaces.Repositories
 {
+    // репозиторий заказов
     public interface IOrderRepository : IRepository<Order>
     {
+        // получить все заказы пользователя
         List<Order> GetByUserId(int userId);
     }
 }

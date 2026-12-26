@@ -1,5 +1,6 @@
-﻿using System.Windows;
-using TeaHouse.Interfaces;
+﻿using System;
+using System.Windows;
+using TeaHouse.Interfaces.DTO;
 using TeaHouse.Interfaces.Services;
 using TeaHouse.PL.ViewModels;
 
@@ -7,36 +8,52 @@ namespace TeaHouse.PL.Views
 {
     public partial class AdminWindow : Window
     {
-        private readonly IUnitOfWork _uow;
-        private readonly IUserService _userService;
-        private readonly IProductService _productService;
-        private readonly IOrderService _orderService;
-        private readonly ICategoryService _categoryService;
+        #region Fields
 
-        public AdminWindow(IUnitOfWork uow, IUserService userService, 
-                           IProductService productService, IOrderService orderService, ICategoryService categoryService)
+        // сервис пользователей для логина
+        private readonly IUserService _userService;
+
+        // фабрики для перехода в клиентское окно
+        private readonly Func<UserDto, MainViewModel> _mainVmFactory;
+        private readonly Func<MainViewModel, MainWindow> _mainWindowFactory;
+
+        #endregion
+
+        #region Constructor
+
+        // конструктор: AdminViewModel и фабрики передаются из DI
+        public AdminWindow(
+            AdminViewModel adminViewModel,
+            IUserService userService,
+            Func<UserDto, MainViewModel> mainVmFactory,
+            Func<MainViewModel, MainWindow> mainWindowFactory)
         {
             InitializeComponent();
-            _uow = uow;
+
             _userService = userService;
-            _productService = productService;
-            _orderService = orderService;
-            _categoryService = categoryService;
+            _mainVmFactory = mainVmFactory;
+            _mainWindowFactory = mainWindowFactory;
 
-
-            DataContext = new AdminViewModel(uow);
+            DataContext = adminViewModel;
         }
 
+        #endregion
+
+        #region Event Handlers
+
+        // вход как клиент из админ-панели
         private void BtnLoginClient_Click(object sender, RoutedEventArgs e)
         {
             var loginWindow = new LoginWindow(_userService, isAdmin: false);
             if (loginWindow.ShowDialog() == true)
             {
-                var mainVm = new MainViewModel(_productService, _orderService, _userService, _categoryService, loginWindow.AuthenticatedUser);
-                var mainWindow = new MainWindow(mainVm, _userService, _uow, _productService, _orderService, _categoryService);
+                var mainVm = _mainVmFactory(loginWindow.AuthenticatedUser);
+                var mainWindow = _mainWindowFactory(mainVm);
                 mainWindow.Show();
                 this.Close();
             }
         }
+
+        #endregion
     }
 }

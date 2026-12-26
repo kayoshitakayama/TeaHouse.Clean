@@ -6,15 +6,19 @@ using TeaHouse.Interfaces.Services;
 
 namespace TeaHouse.BLL.Services
 {
+    // сервис пользователей
     public class UserService : IUserService
     {
+        // единица работы
         private readonly IUnitOfWork _uow;
 
+        // конструктор
         public UserService(IUnitOfWork uow)
         {
             _uow = uow;
         }
 
+        // получить пользователя по id
         public UserDto GetUserById(int id)
         {
             var user = _uow.Users.GetById(id);
@@ -30,8 +34,10 @@ namespace TeaHouse.BLL.Services
             };
         }
 
+        // аутентификация по телефону и паролю
         public UserDto Authenticate(string phone, string password)
         {
+            // грузит всех пользователей и фильтрует
             var user = _uow.Users.GetAll().FirstOrDefault(u => u.Phone == phone && u.Password == password);
             if (user == null) return null;
             return new UserDto
@@ -44,6 +50,7 @@ namespace TeaHouse.BLL.Services
             };
         }
 
+        // обновить профиль пользователя
         public void UpdateProfile(int userId, string fullName, string phone)
         {
             var user = _uow.Users.GetById(userId);

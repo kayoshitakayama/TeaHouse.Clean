@@ -1,47 +1,45 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TeaHouse.Domain.Entities
 {
-    [Table("ceremony_schedules")]
+    // расписание конкретной церемонии (когда и где проводится)
     public class CeremonySchedule
     {
-        [Key]
-        [Column("id_schedule")]
+        // первичный ключ
         public int Id { get; set; }
 
-        [Column("id_ceremony")]
+        // id церемонии
         public int CeremonyId { get; set; }
 
-        [Column("id_sale_point")]
+        // id точки продаж, где проходит
         public int SalePointId { get; set; }
 
-        [Column("id_master")]
+        // id мастера, который проводит
         public int MasterId { get; set; }
 
-        [Column("start_datetime")]
+        // дата и время начала
         public DateTime StartDatetime { get; set; }
 
-        [Column("max_participants")]
+        // максимум участников
         public int MaxParticipants { get; set; }
 
-        [Column("current_participants")]
+        // сколько уже записалось
         public int CurrentParticipants { get; set; }
 
-        [Column("status")]
+        // статус расписания
         public string Status { get; set; }
 
-        [ForeignKey("CeremonyId")]
+        // навигация на церемонию
         public virtual Ceremony Ceremony { get; set; }
 
-        [ForeignKey("SalePointId")]
+        // навигация на точку продаж
         public virtual SalePoint SalePoint { get; set; }
 
-        [ForeignKey("MasterId")]
+        // навигация на мастера
         public virtual Master Master { get; set; }
 
+        // брони на это расписание
         public virtual ICollection<Booking> Bookings { get; set; }
     }
 }

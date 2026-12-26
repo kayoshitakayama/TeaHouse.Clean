@@ -1,29 +1,27 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TeaHouse.Domain.Entities
 {
-    [Table("masters")]
+    // мастер, проводящий церемонии
     public class Master
     {
-        [Key]
-        [Column("id_master")]
+        // первичный ключ
         public int Id { get; set; }
 
-        [Column("full_name")]
+        // ФИО мастера
         public string FullName { get; set; }
 
-        [Column("phone")]
+        // телефон мастера
         public string Phone { get; set; }
 
-        [Column("is_active")]
+        // работает ли мастер сейчас
         public bool IsActive { get; set; }
 
-        [Column("hire_date")]
+        // дата приёма на работу, может быть null
         public DateTime? HireDate { get; set; }
 
+        // расписания, которые ведёт мастер
         public virtual ICollection<CeremonySchedule> CeremonySchedules { get; set; }
     }
 }

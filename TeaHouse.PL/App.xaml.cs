@@ -1,33 +1,60 @@
-﻿using Ninject;
-using System;
+﻿using System;
+using System.Configuration;
 using System.Windows;
+using Microsoft.Extensions.DependencyInjection;
+using TeaHouse.BLL;
 using TeaHouse.Interfaces;
-using TeaHouse.Interfaces.Services;
 using TeaHouse.Interfaces.DTO;
+using TeaHouse.Interfaces.Services;
 using TeaHouse.PL.ViewModels;
+using TeaHouse.PL.Views;
 
 namespace TeaHouse.PL
 {
     public partial class App : Application
     {
+        // провайдер сервисов (как в лабе)
+        public static IServiceProvider ServiceProvider { get; private set; }
+
         protected override void OnStartup(StartupEventArgs e)
         {
             AppContext.SetSwitch("Npgsql.DisableDateTimeInfinityConversions", true);
             base.OnStartup(e);
 
-            var kernel = new StandardKernel(new ServiceModule());
+            // читаем строку подключения из App.config (PL)
+            var connectionString = ConfigurationManager.ConnectionStrings["TeaHouseDbConnection"]?.ConnectionString;
+            if (string.IsNullOrEmpty(connectionString))
+                throw new InvalidOperationException("Строка подключения 'TeaHouseDbConnection' не найдена в App.config.");
 
-            var productService = kernel.Get<IProductService>();
-            var orderService = kernel.Get<IOrderService>();
-            var userService = kernel.Get<IUserService>();
-            var categoryService = kernel.Get<ICategoryService>();
-            var uow = kernel.Get<IUnitOfWork>();
+            // собираем контейнер
+            var services = new ServiceCollection();
 
-            UserDto currentUser = userService.GetUserById(1);
+            services.AddDB(connectionString);
+            services.AddBLLServices();
 
-            var mainViewModel = new MainViewModel(productService, orderService, userService, categoryService, currentUser);
+            // ViewModel'и и окна
+            services.AddTransient<ReportViewModel>();
+            services.AddTransient<AdminViewModel>();
+            services.AddTransient<AdminWindow>();
+            services.AddTransient<MainWindow>();
 
-            var mainWindow = new MainWindow(mainViewModel, userService, uow, productService, orderService, categoryService);
+            ServiceProvider = services.BuildServiceProvider();
+
+            // стартовый пользователь
+            var userService = ServiceProvider.GetRequiredService<IUserService>();
+            var currentUser = userService.GetUserById(1);
+
+            // MainViewModel требует UserDto — создаём вручную через DI-сервисы
+            var mainVm = new MainViewModel(
+                ServiceProvider.GetRequiredService<IProductService>(),
+                ServiceProvider.GetRequiredService<IOrderService>(),
+                userService,
+                ServiceProvider.GetRequiredService<ICategoryService>(),
+                currentUser);
+
+            // фабрики для переходов между окнами
+            var windowFactory = new WindowFactory(ServiceProvider);
+            var mainWindow = windowFactory.CreateMainWindow(mainVm);
             mainWindow.Show();
         }
     }
