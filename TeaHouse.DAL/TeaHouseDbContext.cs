@@ -20,7 +20,6 @@ namespace TeaHouse.DAL
         public DbSet<OrderItem> OrderItems { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Master> Masters { get; set; }
-        public DbSet<Subscription> Subscriptions { get; set; }
         public DbSet<Ceremony> Ceremonies { get; set; }
         public DbSet<CeremonySchedule> CeremonySchedules { get; set; }
         public DbSet<Booking> Bookings { get; set; }
@@ -127,6 +126,7 @@ namespace TeaHouse.DAL
                 e.Property(x => x.Duration).HasColumnName("duration");
                 e.Property(x => x.Price).HasColumnName("price");
                 e.Property(x => x.Status).HasColumnName("status");
+                e.Property(x => x.Type).HasColumnName("type");
                 e.HasMany(x => x.CeremonySchedules).WithOne(s => s.Ceremony).HasForeignKey(s => s.CeremonyId);
             });
 
@@ -145,21 +145,6 @@ namespace TeaHouse.DAL
                 e.HasMany(x => x.Bookings).WithOne(b => b.Schedule).HasForeignKey(b => b.ScheduleId);
             });
 
-            modelBuilder.Entity<Subscription>(e =>
-            {
-                e.ToTable("subscriptions");
-                e.HasKey(x => x.Id);
-                e.Property(x => x.Id).HasColumnName("id_subscription");
-                e.Property(x => x.UserId).HasColumnName("id_user");
-                e.Property(x => x.StartDate).HasColumnName("start_date");
-                e.Property(x => x.EndDate).HasColumnName("end_date");
-                e.Property(x => x.TotalVisits).HasColumnName("total_visits");
-                e.Property(x => x.RemainingVisits).HasColumnName("remaining_visits");
-                e.Property(x => x.Status).HasColumnName("status");
-                e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId);
-                e.HasMany(x => x.Bookings).WithOne(b => b.Subscription).HasForeignKey(b => b.SubscriptionId);
-            });
-
             modelBuilder.Entity<Booking>(e =>
             {
                 e.ToTable("bookings");
@@ -167,13 +152,11 @@ namespace TeaHouse.DAL
                 e.Property(x => x.Id).HasColumnName("id_booking");
                 e.Property(x => x.UserId).HasColumnName("id_user");
                 e.Property(x => x.ScheduleId).HasColumnName("id_schedule");
-                e.Property(x => x.SubscriptionId).HasColumnName("id_subscription");
                 e.Property(x => x.BookingType).HasColumnName("booking_type");
                 e.Property(x => x.Status).HasColumnName("status");
                 e.Property(x => x.CreatedAt).HasColumnName("created_at");
                 e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId);
                 e.HasOne(x => x.Schedule).WithMany(s => s.Bookings).HasForeignKey(x => x.ScheduleId);
-                e.HasOne(x => x.Subscription).WithMany(s => s.Bookings).HasForeignKey(x => x.SubscriptionId);
             });
         }
     }

@@ -17,7 +17,6 @@ namespace TeaHouse.DAL
         private ISalePointRepository _salePoints;
         private ICategoryRepository _categories;
         private IMasterRepository _masters;
-        private ISubscriptionRepository _subscriptions;
         private ICeremonyRepository _ceremonies;
         private ICeremonyScheduleRepository _ceremonySchedules;
         private IBookingRepository _bookings;
@@ -96,16 +95,6 @@ namespace TeaHouse.DAL
             {
                 if (_masters == null) _masters = new MasterRepository(_db);
                 return _masters;
-            }
-        }
-
-        // репозиторий абонементов
-        public ISubscriptionRepository Subscriptions
-        {
-            get
-            {
-                if (_subscriptions == null) _subscriptions = new SubscriptionRepository(_db);
-                return _subscriptions;
             }
         }
 

@@ -28,6 +28,19 @@ namespace TeaHouse.Interfaces.Services
 
         // валидация сущности по ключу таблицы; null — ошибок нет
         string ValidateEntity(string tableKey, object entity);
+
+        // расписание
+        List<EventDayDto> GetAdminTwoWeekSchedule();
+        void AddSchedule(CeremonyScheduleEditDto dto);
+        void UpdateSchedule(CeremonyScheduleEditDto dto);
+        void DeleteSchedule(int scheduleId);
+
+        // для выпадающих списков формы расписания
+        List<SelectOptionDto> GetCeremoniesForSelect();
+        List<SelectOptionDto> GetMastersForSelect();
+        List<SelectOptionDto> GetStatusesForSelect();
+
+        OrderDto GetOrderDetailsForAdmin(int orderId);
     }
 
     // описание таблицы для меню админа

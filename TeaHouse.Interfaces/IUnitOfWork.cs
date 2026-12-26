@@ -27,9 +27,6 @@ namespace TeaHouse.Interfaces
         // репозиторий мастеров
         IMasterRepository Masters { get; }
 
-        // репозиторий абонементов
-        ISubscriptionRepository Subscriptions { get; }
-
         // репозиторий церемоний
         ICeremonyRepository Ceremonies { get; }
 

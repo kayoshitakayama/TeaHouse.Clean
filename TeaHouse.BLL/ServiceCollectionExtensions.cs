@@ -31,6 +31,7 @@ namespace TeaHouse.BLL
             services.AddScoped<IReportService, ReportService>();
             services.AddScoped<IAdminService, AdminService>();
             services.AddScoped<IReportExportService, ReportExportService>();
+            services.AddScoped<ICeremonyService, CeremonyService>();
 
             return services;
         }

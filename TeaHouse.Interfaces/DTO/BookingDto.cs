@@ -14,9 +14,6 @@ namespace TeaHouse.Interfaces.DTO
         // id расписания
         public int ScheduleId { get; set; }
 
-        // id абонемента, может быть null
-        public int? SubscriptionId { get; set; }
-
         // тип бронирования
         public string BookingType { get; set; }
 

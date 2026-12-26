@@ -50,6 +50,7 @@ namespace TeaHouse.PL
                 ServiceProvider.GetRequiredService<IOrderService>(),
                 userService,
                 ServiceProvider.GetRequiredService<ICategoryService>(),
+                ServiceProvider.GetRequiredService<ICeremonyService>(),
                 currentUser);
 
             // фабрики для переходов между окнами

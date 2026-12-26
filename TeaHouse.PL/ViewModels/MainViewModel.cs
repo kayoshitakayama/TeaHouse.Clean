@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Input;
+using TeaHouse.BLL.Services;
 using TeaHouse.Interfaces.DTO;
 using TeaHouse.Interfaces.Services;
 using TeaHouse.PL.MVVM;
@@ -17,6 +18,7 @@ namespace TeaHouse.PL.ViewModels
         private readonly IOrderService _orderService;
         private readonly IUserService _userService;
         private readonly ICategoryService _categoryService;
+        private readonly ICeremonyService _ceremonyService;
         private List<ProductDto> _allProducts;
         private decimal _amountToFreeDelivery;
         public decimal AmountToFreeDelivery
@@ -193,6 +195,33 @@ namespace TeaHouse.PL.ViewModels
         }
 
         public bool IsProfileReadOnly => !IsEditingProfile;
+        private bool _isEventsVisible = false;
+        public bool IsEventsVisible
+        {
+            get => _isEventsVisible;
+            set { _isEventsVisible = value; OnPropertyChanged(); }
+        }
+
+        private ObservableCollection<EventDayDto> _week1 = new ObservableCollection<EventDayDto>();
+        public ObservableCollection<EventDayDto> Week1
+        {
+            get => _week1;
+            set { _week1 = value; OnPropertyChanged(); }
+        }
+
+        private ObservableCollection<EventDayDto> _week2 = new ObservableCollection<EventDayDto>();
+        public ObservableCollection<EventDayDto> Week2
+        {
+            get => _week2;
+            set { _week2 = value; OnPropertyChanged(); }
+        }
+
+        private ObservableCollection<UserBookingDto> _userBookings = new ObservableCollection<UserBookingDto>();
+        public ObservableCollection<UserBookingDto> UserBookings
+        {
+            get => _userBookings;
+            set { _userBookings = value; OnPropertyChanged(); }
+        }
         #endregion
 
         #region Commands
@@ -209,19 +238,22 @@ namespace TeaHouse.PL.ViewModels
         public ICommand SaveProfileCommand { get; }
         public ICommand CancelEditProfileCommand { get; }
         public ICommand OpenOrderDetailsCommand { get; }
+        public ICommand ShowEventsCommand { get; }
+        public ICommand OpenEventDetailsCommand { get; }
         #endregion
 
         #region Constructor
-        public MainViewModel(IProductService productService, IOrderService orderService, IUserService userService, ICategoryService categoryService, UserDto currentUser)
+        public MainViewModel(IProductService productService, IOrderService orderService, IUserService userService, ICategoryService categoryService, ICeremonyService ceremonyService, UserDto currentUser)
         {
             _productService = productService;
             _orderService = orderService;
             _userService = userService;
             _categoryService = categoryService;
+            _ceremonyService = ceremonyService;
             CurrentUser = currentUser;
 
-            ShowCatalogCommand = new RelayCommand(_ => { IsCatalogVisible = true; IsCartVisible = false; IsProfileVisible = false; });
-            ShowCartCommand = new RelayCommand(_ => { IsCatalogVisible = false; IsCartVisible = true; IsProfileVisible = false; });
+            ShowCatalogCommand = new RelayCommand(_ => { IsCatalogVisible = true; IsCartVisible = false; IsProfileVisible = false; IsEventsVisible = false; });
+            ShowCartCommand = new RelayCommand(_ => { IsCatalogVisible = false; IsCartVisible = true; IsProfileVisible = false; IsEventsVisible = false; });
             SearchCommand = new RelayCommand(_ => ApplyFilters());
 
             AddToCartCommand = new RelayCommand(param =>
@@ -245,6 +277,7 @@ namespace TeaHouse.PL.ViewModels
                 IsCatalogVisible = false;
                 IsCartVisible = false;
                 IsProfileVisible = true;
+                IsEventsVisible = false;
                 LoadProfileData();
             });
 
@@ -285,6 +318,25 @@ namespace TeaHouse.PL.ViewModels
                     var full = _orderService.GetOrderDetails(order.Id);
                     var vm = new OrderDetailsViewModel(full);
                     var win = new Views.OrderDetailsWindow { DataContext = vm };
+                    win.ShowDialog();
+                }
+            });
+
+            ShowEventsCommand = new RelayCommand(_ =>
+            {
+                IsCatalogVisible = false;
+                IsCartVisible = false;
+                IsProfileVisible = false;
+                IsEventsVisible = true;
+                LoadEvents();
+            });
+
+            OpenEventDetailsCommand = new RelayCommand(param =>
+            {
+                if (param is EventScheduleItemDto item && !item.IsPast)
+                {
+                    var vm = new EventDetailsViewModel(item, _ceremonyService, CurrentUser);
+                    var win = new Views.EventDetailsWindow { DataContext = vm };
                     win.ShowDialog();
                 }
             });
@@ -349,6 +401,20 @@ namespace TeaHouse.PL.ViewModels
             catch (Exception ex)
             {
                 MessageBox.Show("Ошибка загрузки категорий: " + ex.Message);
+            }
+        }
+
+        private void LoadEvents()
+        {
+            try
+            {
+                var days = _ceremonyService.GetTwoWeekSchedule();
+                Week1 = new ObservableCollection<EventDayDto>(days.Take(7));
+                Week2 = new ObservableCollection<EventDayDto>(days.Skip(7).Take(7));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка загрузки мероприятий: " + ex.Message);
             }
         }
         #endregion
@@ -572,7 +638,10 @@ namespace TeaHouse.PL.ViewModels
             UserTotalSpent = _orderService.GetUserTotalSpent(CurrentUser.Id);
 
             UserOrders = new ObservableCollection<OrderDto>(_orderService.GetUserOrders(CurrentUser.Id));
+            UserBookings = new ObservableCollection<UserBookingDto>(_ceremonyService.GetUserBookings(CurrentUser.Id));
+
             OnPropertyChanged(nameof(UserOrders));
+            OnPropertyChanged(nameof(UserBookings));
         }
 
         private void ApplyUserOrdersFilter()

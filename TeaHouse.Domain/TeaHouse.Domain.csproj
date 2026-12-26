@@ -51,7 +51,6 @@
     <Compile Include="Entities\OrderItem.cs" />
     <Compile Include="Entities\SalePoint.cs" />
     <Compile Include="Entities\Product.cs" />
-    <Compile Include="Entities\Subscription.cs" />
     <Compile Include="Entities\User.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

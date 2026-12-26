@@ -20,5 +20,8 @@
 
         // статус
         public string Status { get; set; }
+
+        //тип мероприятия
+        public string Type { get; set; }
     }
 }

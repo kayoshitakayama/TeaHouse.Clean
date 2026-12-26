@@ -1,0 +1,30 @@
+﻿<Window x:Class="TeaHouse.PL.Views.AdminScheduleDetailsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Расписание" Height="500" Width="600"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource LightGreenBrush}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Button Content="✖" HorizontalAlignment="Right" VerticalAlignment="Top"
+                Width="30" Height="30" Background="Transparent" BorderThickness="0"
+                FontSize="18" Foreground="{StaticResource TextDarkBrush}" Click="BtnClose_Click"/>
+        <StackPanel Grid.Row="1" Margin="0,30,0,0">
+            <TextBlock Text="{Binding Event.CeremonyName}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}"/>
+            <TextBlock Text="{Binding Event.CeremonyType, StringFormat=Тип: {0}}" FontSize="14" Foreground="Gray"/>
+            <TextBlock Text="{Binding Event.StartDatetime, StringFormat=Дата: {0:dd.MM.yyyy HH:mm}}" FontSize="16" Margin="0,10,0,0"/>
+            <TextBlock Text="{Binding Event.MasterName, StringFormat=Мастер: {0}}" FontSize="16"/>
+            <TextBlock Text="{Binding Event.MaxParticipants, StringFormat=Максимум: {0}}" FontSize="16"/>
+            <TextBlock Text="{Binding Event.CurrentParticipants, StringFormat=Записано: {0}}" FontSize="16"/>
+            <TextBlock Text="{Binding Event.Status, StringFormat=Статус: {0}}" FontSize="16"/>
+
+            <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                <Button Content="Редактировать" Width="140" Height="35" Margin="0,0,10,0" Command="{Binding EditCommand}"/>
+                <Button Content="Удалить" Width="110" Height="35" Command="{Binding DeleteCommand}"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>

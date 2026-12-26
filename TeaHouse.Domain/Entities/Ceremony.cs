@@ -20,6 +20,9 @@ namespace TeaHouse.Domain.Entities
         // стоимость церемонии
         public decimal Price { get; set; }
 
+        // тип мероприятия (Церемония, Мастер-класс, Лекция)
+        public string Type { get; set; }
+
         // статус (active, archived и т.п.)
         public string Status { get; set; }
 

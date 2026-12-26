@@ -145,6 +145,7 @@
     <Compile Include="ServiceCollectionExtensions.cs" />
     <Compile Include="Services\AdminService.cs" />
     <Compile Include="Services\CategoryService.cs" />
+    <Compile Include="Services\CeremonyService.cs" />
     <Compile Include="Services\OrderService.cs" />
     <Compile Include="Services\ProductService.cs" />
     <Compile Include="Services\ReportExportService.cs" />

@@ -36,5 +36,25 @@ namespace TeaHouse.DAL.Repositories
             var entity = _db.Bookings.Find(id);
             if (entity != null) _db.Bookings.Remove(entity);
         }
+
+        public List<Booking> GetByScheduleId(int scheduleId)
+        {
+            return _db.Bookings.Where(b => b.ScheduleId == scheduleId).ToList();
+        }
+
+        public List<Booking> GetByUserAndSchedule(int userId, int scheduleId)
+        {
+            return _db.Bookings
+                .Where(b => b.UserId == userId && b.ScheduleId == scheduleId)
+                .ToList();
+        }
+
+        public List<Booking> GetByUserId(int userId)
+        {
+            return _db.Bookings
+                .Where(b => b.UserId == userId)
+                .OrderByDescending(b => b.CreatedAt)
+                .ToList();
+        }
     }
 }

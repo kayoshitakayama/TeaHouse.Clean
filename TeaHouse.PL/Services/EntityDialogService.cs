@@ -20,7 +20,6 @@ namespace TeaHouse.PL.Services
                 case "products": return typeof(Product);
                 case "masters": return typeof(Master);
                 case "salePoints": return typeof(SalePoint);
-                case "subscriptions": return typeof(Subscription);
                 case "orders": return typeof(Order);
                 case "orderItems": return typeof(OrderItem);
                 case "ceremonies": return typeof(Ceremony);

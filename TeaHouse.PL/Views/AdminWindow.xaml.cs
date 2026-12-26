@@ -54,6 +54,12 @@ namespace TeaHouse.PL.Views
             }
         }
 
+        private void OrderRow_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            var vm = DataContext as AdminViewModel;
+            if (vm == null) return;
+            vm.OpenSelectedOrderDetails();
+        }
         #endregion
     }
 }

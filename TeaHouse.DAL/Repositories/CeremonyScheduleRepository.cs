@@ -1,6 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
 using System.Linq;
-using Microsoft.EntityFrameworkCore;
 using TeaHouse.Domain.Entities;
 using TeaHouse.Interfaces.Repositories;
 
@@ -35,6 +36,13 @@ namespace TeaHouse.DAL.Repositories
         {
             var entity = _db.CeremonySchedules.Find(id);
             if (entity != null) _db.CeremonySchedules.Remove(entity);
+        }
+
+        public List<CeremonySchedule> GetInPeriod(DateTime fromDate, DateTime toDateExclusive)
+        {
+            return _db.CeremonySchedules
+                .Where(s => s.StartDatetime >= fromDate && s.StartDatetime < toDateExclusive)
+                .ToList();
         }
     }
 }

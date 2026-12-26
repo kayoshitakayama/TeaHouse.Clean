@@ -47,8 +47,11 @@
     <Compile Include="DTO\CategoryDto.cs" />
     <Compile Include="DTO\CeremonyDto.cs" />
     <Compile Include="DTO\CeremonyScheduleDto.cs" />
+    <Compile Include="DTO\CeremonyScheduleEditDto.cs" />
     <Compile Include="DTO\ChartBarDto.cs" />
     <Compile Include="DTO\EditProductDto.cs" />
+    <Compile Include="DTO\EventDayDto.cs" />
+    <Compile Include="DTO\EventScheduleItemDto.cs" />
     <Compile Include="DTO\MasterDto.cs" />
     <Compile Include="DTO\OrderCreateDto.cs" />
     <Compile Include="DTO\OrderDto.cs" />
@@ -60,7 +63,7 @@
     <Compile Include="DTO\SalePointDto.cs" />
     <Compile Include="DTO\ProductDto.cs" />
     <Compile Include="DTO\SelectOptionDto.cs" />
-    <Compile Include="DTO\SubscriptionDto.cs" />
+    <Compile Include="DTO\UserBookingDto.cs" />
     <Compile Include="DTO\UserDto.cs" />
     <Compile Include="IUnitOfWork.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -75,10 +78,10 @@
     <Compile Include="Repositories\IProductRepository.cs" />
     <Compile Include="Repositories\IReportRepository.cs" />
     <Compile Include="Repositories\IRepository.cs" />
-    <Compile Include="Repositories\ISubscriptionRepository.cs" />
     <Compile Include="Repositories\IUserRepository.cs" />
     <Compile Include="Services\IAdminService.cs" />
     <Compile Include="Services\ICategoryService.cs" />
+    <Compile Include="Services\ICeremonyService.cs" />
     <Compile Include="Services\IOrderService.cs" />
     <Compile Include="Services\IReportExportService.cs" />
     <Compile Include="Services\IReportService.cs" />

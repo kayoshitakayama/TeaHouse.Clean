@@ -177,7 +177,6 @@
     <Compile Include="Repositories\SalePointRepository.cs" />
     <Compile Include="Repositories\ProductRepository.cs" />
     <Compile Include="Repositories\ReportRepository.cs" />
-    <Compile Include="Repositories\SubscriptionRepository.cs" />
     <Compile Include="Repositories\UserRepository.cs" />
     <Compile Include="TeaHouseDbContext.cs" />
     <Compile Include="UnitOfWork.cs" />

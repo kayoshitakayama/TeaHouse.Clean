@@ -42,6 +42,7 @@ namespace TeaHouse.PL.ViewModels
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsPeriodVisible));
                 OnPropertyChanged(nameof(CanEditOrDelete));
+                OnPropertyChanged(nameof(IsCrudEnabled));
                 SelectedRow = null;
                 LoadTableData();
             }
@@ -99,6 +100,33 @@ namespace TeaHouse.PL.ViewModels
 
         public bool CanEditOrDelete => SelectedRow != null;
 
+        private bool _isScheduleVisible = false;
+        public bool IsScheduleVisible
+        {
+            get => _isScheduleVisible;
+            set { _isScheduleVisible = value; OnPropertyChanged(); }
+        }
+
+        private ObservableCollection<EventDayDto> _adminWeek1 = new ObservableCollection<EventDayDto>();
+        public ObservableCollection<EventDayDto> AdminWeek1
+        {
+            get => _adminWeek1;
+            set { _adminWeek1 = value; OnPropertyChanged(); }
+        }
+
+        private ObservableCollection<EventDayDto> _adminWeek2 = new ObservableCollection<EventDayDto>();
+        public ObservableCollection<EventDayDto> AdminWeek2
+        {
+            get => _adminWeek2;
+            set { _adminWeek2 = value; OnPropertyChanged(); }
+        }
+
+        public bool IsCrudEnabled =>
+                    SelectedTable != null &&
+                    SelectedTable.Key != "orderItems" &&
+                    SelectedTable.Key != "ceremonySchedules" &&
+                    SelectedTable.Key != "bookings";
+
         #endregion
 
         #region Commands
@@ -108,6 +136,10 @@ namespace TeaHouse.PL.ViewModels
         public ICommand AddCommand { get; }
         public ICommand EditCommand { get; }
         public ICommand DeleteCommand { get; }
+        public ICommand ShowScheduleCommand { get; }
+        public ICommand OpenAdminEventDetailsCommand { get; }
+        public ICommand AddScheduleCommand { get; }
+        public ICommand OpenOrderDetailsAdminCommand { get; }
 
         #endregion
 
@@ -125,19 +157,67 @@ namespace TeaHouse.PL.ViewModels
             {
                 IsTablesVisible = true;
                 ReportVM.IsReportListVisible = false;
+                IsScheduleVisible = false;
             });
 
             ShowReportsCommand = new RelayCommand(_ =>
             {
                 IsTablesVisible = false;
                 ReportVM.IsReportListVisible = true;
+                IsScheduleVisible = false;
             });
 
-            AddCommand = new RelayCommand(_ => AddRecord(), _ => SelectedTable != null);
-            EditCommand = new RelayCommand(_ => EditRecord(), _ => CanEditOrDelete);
-            DeleteCommand = new RelayCommand(_ => DeleteRecord(), _ => CanEditOrDelete);
+            AddCommand = new RelayCommand(_ => AddRecord(), _ => SelectedTable != null && IsCrudEnabled);
+            EditCommand = new RelayCommand(_ => EditRecord(), _ => CanEditOrDelete && IsCrudEnabled);
+            DeleteCommand = new RelayCommand(_ => DeleteRecord(), _ => CanEditOrDelete && IsCrudEnabled);
+
+            ShowScheduleCommand = new RelayCommand(_ =>
+            {
+                IsTablesVisible = false;
+                ReportVM.IsReportListVisible = false;
+                IsScheduleVisible = true;
+                LoadAdminSchedule();
+            });
+
+            OpenAdminEventDetailsCommand = new RelayCommand(param =>
+            {
+                if (param is EventScheduleItemDto item)
+                {
+                    var win = new AdminScheduleDetailsWindow
+                    {
+                        DataContext = new AdminScheduleDetailsViewModel(item, _adminService)
+                    };
+                    win.ShowDialog();
+                    LoadAdminSchedule();
+                }
+            });
 
             SelectedTable = Tables.Count > 0 ? Tables[0] : null;
+
+            AddScheduleCommand = new RelayCommand(_ =>
+            {
+                var dto = new CeremonyScheduleEditDto
+                {
+                    Status = "Запланировано",
+                    StartDatetime = DateTime.Today,
+                    SalePointId = 1
+                };
+                var vm = new ScheduleEditViewModel(dto, isNew: true, _adminService);
+                var win = new ScheduleEditWindow { DataContext = vm };
+                win.ShowDialog();
+                LoadAdminSchedule();
+            });
+
+            OpenOrderDetailsAdminCommand = new RelayCommand(param =>
+            {
+                if (param is Order order)
+                {
+                    var full = _adminService.GetOrderDetailsForAdmin(order.Id);
+                    var vm = new OrderDetailsViewModel(full);
+                    var win = new OrderDetailsWindow { DataContext = vm };
+                    win.ShowDialog();
+                }
+            });
         }
 
         #endregion
@@ -344,7 +424,6 @@ namespace TeaHouse.PL.ViewModels
                 case "products": return typeof(Product);
                 case "masters": return typeof(Master);
                 case "salePoints": return typeof(SalePoint);
-                case "subscriptions": return typeof(Subscription);
                 case "orders": return typeof(Order);
                 case "orderItems": return typeof(OrderItem);
                 case "ceremonies": return typeof(Ceremony);
@@ -413,6 +492,32 @@ namespace TeaHouse.PL.ViewModels
             }
 
             return fields;
+        }
+        #endregion
+
+        #region schedule
+        private void LoadAdminSchedule()
+        {
+            try
+            {
+                var days = _adminService.GetAdminTwoWeekSchedule();
+                AdminWeek1 = new ObservableCollection<EventDayDto>(days.Take(7));
+                AdminWeek2 = new ObservableCollection<EventDayDto>(days.Skip(7).Take(7));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка загрузки расписания: " + ex.Message);
+            }
+        }
+        #endregion
+
+        #region details
+        public void OpenSelectedOrderDetails()
+        {
+            if (SelectedRow is Order order && SelectedTable != null && SelectedTable.Key == "orders")
+            {
+                OpenOrderDetailsAdminCommand.Execute(order);
+            }
         }
         #endregion
     }

@@ -29,7 +29,6 @@ namespace TeaHouse.BLL.Services
                 new AdminTableInfo { Key = "products", Title = "Товары" },
                 new AdminTableInfo { Key = "masters", Title = "Мастера" },
                 new AdminTableInfo { Key = "salePoints", Title = "Точки продаж" },
-                new AdminTableInfo { Key = "subscriptions", Title = "Подписки" },
                 new AdminTableInfo { Key = "orders", Title = "Заказы" },
                 new AdminTableInfo { Key = "orderItems", Title = "Позиции заказов" },
                 new AdminTableInfo { Key = "ceremonies", Title = "Церемонии" },
@@ -53,8 +52,6 @@ namespace TeaHouse.BLL.Services
                     return _uow.Masters.GetAll().Cast<object>().ToList();
                 case "salePoints":
                     return _uow.SalePoints.GetAll().Cast<object>().ToList();
-                case "subscriptions":
-                    return _uow.Subscriptions.GetAll().Cast<object>().ToList();
                 case "orders":
                     var orders = _uow.Orders.GetAll().AsEnumerable();
                     if (dateFrom.HasValue)
@@ -90,7 +87,6 @@ namespace TeaHouse.BLL.Services
                 case "products": _uow.Products.Create((Product)entity); break;
                 case "masters": _uow.Masters.Create((Master)entity); break;
                 case "salePoints": _uow.SalePoints.Create((SalePoint)entity); break;
-                case "subscriptions": _uow.Subscriptions.Create((Subscription)entity); break;
                 case "orders": _uow.Orders.Create((Order)entity); break;
                 case "orderItems": _uow.OrderItems.Create((OrderItem)entity); break;
                 case "ceremonies": _uow.Ceremonies.Create((Ceremony)entity); break;
@@ -117,7 +113,6 @@ namespace TeaHouse.BLL.Services
                 case "products": _uow.Products.Update((Product)entity); break;
                 case "masters": _uow.Masters.Update((Master)entity); break;
                 case "salePoints": _uow.SalePoints.Update((SalePoint)entity); break;
-                case "subscriptions": _uow.Subscriptions.Update((Subscription)entity); break;
                 case "orders": _uow.Orders.Update((Order)entity); break;
                 case "orderItems": _uow.OrderItems.Update((OrderItem)entity); break;
                 case "ceremonies": _uow.Ceremonies.Update((Ceremony)entity); break;
@@ -139,7 +134,6 @@ namespace TeaHouse.BLL.Services
                 case "products": _uow.Products.Delete(id); break;
                 case "masters": _uow.Masters.Delete(id); break;
                 case "salePoints": _uow.SalePoints.Delete(id); break;
-                case "subscriptions": _uow.Subscriptions.Delete(id); break;
                 case "orders": _uow.Orders.Delete(id); break;
                 case "orderItems": _uow.OrderItems.Delete(id); break;
                 case "ceremonies": _uow.Ceremonies.Delete(id); break;
@@ -182,7 +176,7 @@ namespace TeaHouse.BLL.Services
                         if (string.IsNullOrWhiteSpace(u.Phone))
                             return "Телефон обязателен для заполнения";
                         // телефон: +7XXXXXXXXXX или 11 цифр, допускаем +, пробел, скобки, дефис
-                        if (!Regex.IsMatch(u.Phone, @"^\+?[0-9\s\-\(\)]{10,18}$"))
+                        if (!IsValidPhone(u.Phone))
                             return "Некорректный номер телефона";
                         if (string.IsNullOrWhiteSpace(u.Role))
                             return "Роль обязательна для заполнения";
@@ -232,15 +226,6 @@ namespace TeaHouse.BLL.Services
                             return "Название обязательно для заполнения";
                         if (string.IsNullOrWhiteSpace(sp.Address))
                             return "Адрес обязателен для заполнения";
-                        return null;
-                    }
-
-                case "subscriptions":
-                    {
-                        var s = (Subscription)entity;
-                        if (s.UserId <= 0) return "Укажите пользователя";
-                        if (s.TotalVisits < 0) return "Количество посещений не может быть отрицательным";
-                        if (s.RemainingVisits < 0) return "Остаток посещений не может быть отрицательным";
                         return null;
                     }
 
@@ -297,5 +282,208 @@ namespace TeaHouse.BLL.Services
                     return "Неизвестная таблица: " + tableKey;
             }
         }
+
+        private bool IsValidPhone(string phone)
+        {
+            if (string.IsNullOrWhiteSpace(phone)) return false;
+
+            // убираем все разделители
+            var digits = new string(phone.Where(char.IsDigit).ToArray());
+
+            // допустимые форматы:
+            // +7XXXXXXXXXX (11 цифр) / 7XXXXXXXXXX / 8XXXXXXXXXX (11 цифр)
+            // или 10 цифр (локальный номер)
+            if (digits.Length == 11 && (digits[0] == '7' || digits[0] == '8'))
+                return true;
+            if (digits.Length == 12 && digits[0] == '7' && phone.TrimStart().StartsWith("+"))
+                return true;
+            if (digits.Length == 10)
+                return true;
+
+            return false;
+        }
+
+        public OrderDto GetOrderDetailsForAdmin(int orderId)
+        {
+            var order = _uow.Orders.GetById(orderId);
+            if (order == null) return null;
+
+            var items = _uow.OrderItems.GetAll()
+                .Where(oi => oi.OrderId == orderId)
+                .Select(oi =>
+                {
+                    var prod = _uow.Products.GetById(oi.ProductId);
+                    return new OrderItemDto
+                    {
+                        ProductId = oi.ProductId,
+                        ProductName = prod != null ? prod.Name : "",
+                        Quantity = oi.Quantity,
+                        Price = oi.Price
+                    };
+                }).ToList();
+
+            string spAddress = null;
+            if (order.SalePointId.HasValue)
+            {
+                var sp = _uow.SalePoints.GetById(order.SalePointId.Value);
+                spAddress = sp != null ? sp.Address : null;
+            }
+
+            return new OrderDto
+            {
+                Id = order.Id,
+                UserId = order.UserId,
+                SalePointId = order.SalePointId,
+                SalePointAddress = spAddress,
+                TotalCost = order.TotalCost,
+                DeliveryAddress = order.DeliveryAddress,
+                OrderStatus = order.OrderStatus,
+                CreatedAt = order.CreatedAt,
+                DeliveryType = order.DeliveryType,
+                Items = items
+            };
+        }
+
+        #region Schedule
+        public List<EventDayDto> GetAdminTwoWeekSchedule()
+        {
+            var today = DateTime.Today;
+            int diff = (7 + (today.DayOfWeek - DayOfWeek.Monday)) % 7;
+            DateTime monday = today.AddDays(-diff);
+            DateTime end = monday.AddDays(14);
+
+            var schedules = _uow.CeremonySchedules.GetInPeriod(monday, end);
+            var masters = _uow.Masters.GetAll().ToDictionary(m => m.Id, m => m.FullName);
+            var points = _uow.SalePoints.GetAll().ToDictionary(p => p.Id, p => p.Address);
+            var ceremonies = _uow.Ceremonies.GetAll().ToDictionary(c => c.Id);
+
+            var result = new List<EventDayDto>();
+
+            for (int i = 0; i < 14; i++)
+            {
+                var day = monday.AddDays(i);
+                var dayDto = new EventDayDto
+                {
+                    Date = day,
+                    DayTitle = day.ToString("dd.MM ddd", new System.Globalization.CultureInfo("ru-RU")),
+                    IsPast = day < DateTime.Today,
+                    Events = schedules
+                        .Where(s => s.StartDatetime.Date == day)
+                        .OrderBy(s => s.StartDatetime)
+                        .Select(s =>
+                        {
+                            ceremonies.TryGetValue(s.CeremonyId, out var cer);
+                            masters.TryGetValue(s.MasterId, out var masterName);
+                            points.TryGetValue(s.SalePointId, out var address);
+
+                            return new EventScheduleItemDto
+                            {
+                                ScheduleId = s.Id,
+                                CeremonyId = s.CeremonyId,
+                                CeremonyName = cer != null ? cer.Name : "",
+                                CeremonyType = cer != null ? cer.Type : "",
+                                Duration = cer != null ? cer.Duration : 0,
+                                Price = cer != null ? cer.Price : 0,
+                                Description = cer != null ? cer.Description : "",
+                                Status = s.Status,
+                                StartDatetime = s.StartDatetime,
+                                MaxParticipants = s.MaxParticipants,
+                                CurrentParticipants = s.CurrentParticipants,
+                                MasterName = masterName,
+                                SalePointAddress = address,
+                                IsPast = day < DateTime.Today || s.StartDatetime < DateTime.Now
+                            };
+                        }).ToList()
+                };
+                result.Add(dayDto);
+            }
+
+            return result;
+        }
+
+        public List<SelectOptionDto> GetCeremoniesForSelect()
+        {
+            return _uow.Ceremonies.GetAll()
+                .Select(c => new SelectOptionDto { Id = c.Id, Title = c.Name })
+                .ToList();
+        }
+
+        public List<SelectOptionDto> GetMastersForSelect()
+        {
+            return _uow.Masters.GetAll()
+                .Where(m => m.IsActive)
+                .Select(m => new SelectOptionDto { Id = m.Id, Title = m.FullName })
+                .ToList();
+        }
+
+        public List<SelectOptionDto> GetStatusesForSelect()
+        {
+            return new List<SelectOptionDto>
+    {
+        new SelectOptionDto { Id = 0, Title = "Запланировано" },
+        new SelectOptionDto { Id = 1, Title = "Проведено" },
+        new SelectOptionDto { Id = 2, Title = "Отменено" }
+    };
+        }
+
+        public void AddSchedule(CeremonyScheduleEditDto dto)
+        {
+            ValidateSchedule(dto);
+
+            var entity = new CeremonySchedule
+            {
+                CeremonyId = dto.CeremonyId,
+                SalePointId = dto.SalePointId,
+                MasterId = dto.MasterId,
+                StartDatetime = dto.StartDatetime,
+                MaxParticipants = dto.MaxParticipants,
+                CurrentParticipants = dto.CurrentParticipants,
+                Status = dto.Status
+            };
+
+            _uow.CeremonySchedules.Create(entity);
+            _uow.Save();
+        }
+
+        public void UpdateSchedule(CeremonyScheduleEditDto dto)
+        {
+            ValidateSchedule(dto);
+
+            var entity = _uow.CeremonySchedules.GetById(dto.Id);
+            if (entity == null) throw new Exception("Расписание не найдено");
+
+            entity.CeremonyId = dto.CeremonyId;
+            entity.SalePointId = dto.SalePointId;
+            entity.MasterId = dto.MasterId;
+            entity.StartDatetime = dto.StartDatetime;
+            entity.MaxParticipants = dto.MaxParticipants;
+            entity.CurrentParticipants = dto.CurrentParticipants;
+            entity.Status = dto.Status;
+
+            _uow.CeremonySchedules.Update(entity);
+            _uow.Save();
+        }
+
+        public void DeleteSchedule(int scheduleId)
+        {
+            var entity = _uow.CeremonySchedules.GetById(scheduleId);
+            if (entity == null) throw new Exception("Расписание не найдено");
+
+            _uow.CeremonySchedules.Delete(scheduleId);
+            _uow.Save();
+        }
+
+        private void ValidateSchedule(CeremonyScheduleEditDto dto)
+        {
+            if (dto == null) throw new ArgumentNullException(nameof(dto));
+            if (dto.CeremonyId <= 0) throw new Exception("Выберите мероприятие");
+            if (dto.MasterId <= 0) throw new Exception("Выберите мастера");
+            if (dto.SalePointId <= 0) throw new Exception("Выберите точку продаж");
+            if (dto.StartDatetime < DateTime.Now) throw new Exception("Дата не может быть в прошлом");
+            if (dto.StartDatetime > DateTime.Today.AddDays(14)) throw new Exception("Дата не может быть позже, чем через 14 дней");
+            if (dto.MaxParticipants <= 0) throw new Exception("Максимум участников должен быть больше нуля");
+            if (string.IsNullOrWhiteSpace(dto.Status)) throw new Exception("Выберите статус");
+        }
+        #endregion
     }
 }

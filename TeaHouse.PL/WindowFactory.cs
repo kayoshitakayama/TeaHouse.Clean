@@ -25,6 +25,7 @@ namespace TeaHouse.PL
                 _provider.GetRequiredService<IOrderService>(),
                 _provider.GetRequiredService<IUserService>(),
                 _provider.GetRequiredService<ICategoryService>(),
+                _provider.GetRequiredService<ICeremonyService>(),
                 user);
         }
 

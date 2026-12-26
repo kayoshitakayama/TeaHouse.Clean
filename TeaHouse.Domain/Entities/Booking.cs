@@ -17,9 +17,6 @@ namespace TeaHouse.Domain.Entities
         // id расписания церемонии
         public int ScheduleId { get; set; }
 
-        // id абонемента, может быть null если бронь без абонемента
-        public int? SubscriptionId { get; set; }
-
         // тип бронирования
         public string BookingType { get; set; }
 
@@ -35,7 +32,5 @@ namespace TeaHouse.Domain.Entities
         // навигация на расписание
         public virtual CeremonySchedule Schedule { get; set; }
 
-        // навигация на абонемент (может быть null)
-        public virtual Subscription Subscription { get; set; }
     }
 }

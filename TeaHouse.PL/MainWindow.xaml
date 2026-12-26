@@ -30,7 +30,7 @@
         <StackPanel Grid.Column="0" Background="{StaticResource ForPanel}">
             <TextBlock Text="Тихий сад" FontSize="32" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" HorizontalAlignment="Center" Margin="0,30,0,40"/>
             <Button Content="Товары" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowCatalogCommand}"/>
-            <Button Content="Церемонии" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowCartCommand}"/>
+            <Button Content="Мероприятия" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowEventsCommand}"/>
             <Button Content="Корзина" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowCartCommand}"/>
             <Button Content="Профиль" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowProfileCommand}"/>
             <Button Content="Войти как администратор" Style="{StaticResource NavButtonStyle}" Click="BtnLoginAdmin_Click" Margin="0,330,0,0"/>
@@ -66,7 +66,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Width="220" Height="340" Margin="10" Padding="10" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1" CornerRadius="8" Background="{StaticResource TextLightMain}">
+                                <Border Width="220" Height="360" Margin="10" Padding="10" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1" CornerRadius="8" Background="{StaticResource TextLightMain}">
                                     <Border.InputBindings>
                                         <MouseBinding MouseAction="LeftClick" 
                                                       Command="{Binding DataContext.OpenProductDetailsCommand, RelativeSource={RelativeSource AncestorType=Window}}" 
@@ -134,7 +134,154 @@
                     </ItemsControl>
                 </ScrollViewer>
             </Grid>
+            <!-- МЕРОПРИЯТИЯ -->
+            <Grid Visibility="{Binding IsEventsVisible, Converter={StaticResource BoolToVis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
 
+                <TextBlock Grid.Row="0" Text="Мероприятия"
+               FontFamily="Verdana" FontSize="30" FontWeight="SemiBold"
+               HorizontalAlignment="Center" Foreground="{StaticResource TextLightMain}"
+               Margin="0,0,0,5"/>
+
+                <Border Grid.Row="1" Background="{StaticResource TextLightMain}" Padding="10" CornerRadius="6"
+            Margin="0,0,0,15" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
+                    <TextBlock Text="Все мероприятия проводятся по адресу ул. Воронина, 3А. Запись на мероприятие отменить нельзя."
+                   FontSize="13" Foreground="{StaticResource TextDarkBrush}" TextWrapping="Wrap"/>
+                </Border>
+
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- 1-я неделя -->
+                        <ItemsControl ItemsSource="{Binding Week1}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="7"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="3" Padding="5" CornerRadius="5"
+                                BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="White"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsPast}" Value="True">
+                                                        <Setter Property="Background" Value="#D0D0D0"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding DayTitle}" FontWeight="Bold" FontSize="12"
+                                           HorizontalAlignment="Center" Foreground="{StaticResource TextDarkBrush}"/>
+
+                                            <TextBlock Text="В этот день нет мероприятий" FontSize="10" Foreground="#FF808080"
+                                           TextWrapping="Wrap" Margin="0,5,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Events.Count}" Value="0">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+
+                                            <ItemsControl ItemsSource="{Binding Events}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Margin="0,5,0,0" Padding="4" Background="{StaticResource TextLightMain}"
+                                                    CornerRadius="4">
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding CeremonyName}" FontSize="11" FontWeight="Bold"
+                                                               Foreground="{StaticResource TextDarkBrush}" TextWrapping="Wrap"/>
+                                                                <TextBlock Text="{Binding CeremonyType}" FontSize="10" Foreground="#FF808080"/>
+                                                                <TextBlock Text="{Binding Duration, StringFormat={}{0} мин.}"
+                                                                           FontSize="10" Foreground="{StaticResource ForPanel}"
+                                                                           HorizontalAlignment="Right"/>
+                                                                <TextBlock Text="Мероприятие уже проведено"
+                                                                           FontSize="10"
+                                                                           Foreground="#A52A2A"
+                                                                           TextWrapping="Wrap"
+                                                                           Visibility="{Binding IsPast, Converter={StaticResource BoolToVis}}"/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- 2-я неделя -->
+                        <ItemsControl ItemsSource="{Binding Week2}" Margin="0,10,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="7"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="3" Padding="5" CornerRadius="5"
+                                            BorderBrush="{StaticResource OliveBrush}" BorderThickness="1"
+                                            Background="White">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding DayTitle}" FontWeight="Bold" FontSize="12"
+                                           HorizontalAlignment="Center" Foreground="{StaticResource TextDarkBrush}"/>
+
+                                            <TextBlock Text="В этот день нет мероприятий" FontSize="10" Foreground="#FF808080"
+                                                       TextWrapping="Wrap" Margin="0,5,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Events.Count}" Value="0">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+
+                                            <ItemsControl ItemsSource="{Binding Events}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Margin="0,5,0,0" Padding="4" Background="{StaticResource TextLightMain}"
+                                                                CornerRadius="4">
+                                                            <Border.InputBindings>
+                                                                <MouseBinding MouseAction="LeftClick"
+                                                                  Command="{Binding DataContext.OpenEventDetailsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                  CommandParameter="{Binding}"/>
+                                                            </Border.InputBindings>
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding CeremonyName}" FontSize="11" FontWeight="Bold"
+                                                               Foreground="{StaticResource TextDarkBrush}" TextWrapping="Wrap"/>
+                                                                <TextBlock Text="{Binding CeremonyType}" FontSize="10" Foreground="#FF808080"/>
+                                                                <TextBlock Text="{Binding Duration, StringFormat={}{0} мин.}"
+                                                               FontSize="10" Foreground="{StaticResource ForPanel}"
+                                                               HorizontalAlignment="Right"/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
             <!-- КОРЗИНА -->
             <Grid Visibility="{Binding IsCartVisible, Converter={StaticResource BoolToVis}}">
                 <Grid.RowDefinitions>
@@ -163,9 +310,7 @@
                                             <ColumnDefinition Width="120"/>
                                             <ColumnDefinition Width="50"/>
                                         </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" Width="60" Height="60" Background="#F0F0F0" CornerRadius="4" Margin="0,0,15,0">
-                                            <Image Source="{Binding ImagePath}" Stretch="UniformToFill"/>
-                                        </Border>
+
                                         <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextDarkBrush}" TextWrapping="Wrap"/>
                                         <TextBlock Grid.Column="2" Text="{Binding SalePrice, StringFormat={}{0:N2} ₽}" VerticalAlignment="Center" Foreground="{StaticResource ForPanel}"/>
                                         <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
@@ -262,8 +407,8 @@
 
                 <!-- Блок личной информации -->
                 <Border Grid.Row="1" Background="{StaticResource TextLightMain}" Padding="20"
-            CornerRadius="8" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1"
-            Margin="0,0,0,15">
+                        CornerRadius="8" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1"
+                        Margin="0,0,0,15">
                     <StackPanel>
                         <!-- Режим просмотра -->
                         <StackPanel Visibility="{Binding IsEditingProfile, Converter={StaticResource InverseBoolToVis}}">
@@ -289,61 +434,129 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Блок заказов -->
-                <Border Grid.Row="2" Background="{StaticResource TextLightMain}" Padding="20"
-            CornerRadius="8" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
+                <!-- Блок заказов и записей -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                        <TextBlock Text="Заказы" FontSize="24" FontWeight="Bold"
-                       Foreground="{StaticResource ForPanel}" Margin="0,0,0,10"/>
+                    <!-- Заказы -->
+                    <Border Grid.Column="0" Background="{StaticResource TextLightMain}" Padding="20"
+                            CornerRadius="8" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
 
-                        <!-- Период -->
-                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
-                            <TextBlock Text="Период:" VerticalAlignment="Center" FontSize="14"
-                           Foreground="{StaticResource TextDarkBrush}"/>
-                            <TextBox Width="100" Height="30" Margin="10,0,0,0"
-                         Text="{Binding ProfileDateFrom, UpdateSourceTrigger=PropertyChanged}" ToolTip="ДД.ММ.ГГ"/>
-                            <TextBlock Text="–" VerticalAlignment="Center" Margin="5,0"/>
-                            <TextBox Width="100" Height="30"
-                         Text="{Binding ProfileDateTo, UpdateSourceTrigger=PropertyChanged}" ToolTip="ДД.ММ.ГГ"/>
-                        </StackPanel>
+                            <TextBlock Text="Заказы" FontSize="24" FontWeight="Bold"
+                                       Foreground="{StaticResource ForPanel}" Margin="0,0,0,10"/>
 
-                        <!-- Список заказов -->
-                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                            <ItemsControl ItemsSource="{Binding UserOrders}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border BorderBrush="{StaticResource OliveBrush}" BorderThickness="0,0,0,1"
-                                    Padding="10" Margin="0,0,0,10" Background="White" CornerRadius="5">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding CreatedAt, StringFormat=Заказ от {0:dd.MM.yyyy HH:mm}}"
-                                               VerticalAlignment="Center" FontSize="16"
-                                               Foreground="{StaticResource TextDarkBrush}"/>
-                                                <TextBlock Grid.Column="1" Text="{Binding TotalCost, StringFormat={}{0:N2} ₽}"
-                                               VerticalAlignment="Center" FontSize="16" FontWeight="Bold"
-                                               Foreground="{StaticResource ForPanel}"/>
-                                            </Grid>
-                                            <Border.InputBindings>
-                                                <MouseBinding MouseAction="LeftClick"
-                                                              Command="{Binding DataContext.OpenOrderDetailsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                              CommandParameter="{Binding}"/>
-                                            </Border.InputBindings>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </Grid>
-                </Border>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="Период:" VerticalAlignment="Center" FontSize="14"
+                                           Foreground="{StaticResource TextDarkBrush}"/>
+                                <TextBox Width="100" Height="30" Margin="10,0,0,0"
+                                         Text="{Binding ProfileDateFrom, UpdateSourceTrigger=PropertyChanged}" ToolTip="ДД.ММ.ГГ"/>
+                                <TextBlock Text="–" VerticalAlignment="Center" Margin="5,0"/>
+                                <TextBox Width="100" Height="30"
+                                         Text="{Binding ProfileDateTo, UpdateSourceTrigger=PropertyChanged}" ToolTip="ДД.ММ.ГГ"/>
+                            </StackPanel>
+
+                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding UserOrders}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{StaticResource OliveBrush}" BorderThickness="0,0,0,1"
+                                                    Padding="10" Margin="0,0,0,10" Background="White" CornerRadius="5">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding CreatedAt, StringFormat=Заказ от {0:dd.MM.yyyy HH:mm}}"
+                                                               VerticalAlignment="Center" FontSize="14"
+                                                               Foreground="{StaticResource TextDarkBrush}"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding TotalCost, StringFormat={}{0:N2} ₽}"
+                                                               VerticalAlignment="Center" FontSize="14" FontWeight="Bold"
+                                                               Foreground="{StaticResource ForPanel}"/>
+                                                </Grid>
+                                                <Border.InputBindings>
+                                                    <MouseBinding MouseAction="LeftClick"
+                                                                  Command="{Binding DataContext.OpenOrderDetailsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                  CommandParameter="{Binding}"/>
+                                                </Border.InputBindings>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+
+                    <!-- Записи на мероприятия -->
+                    <Border Grid.Column="2" Background="{StaticResource TextLightMain}" Padding="20"
+                            CornerRadius="8" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="Записи на мероприятия" FontSize="24" FontWeight="Bold"
+                                       Foreground="{StaticResource ForPanel}" Margin="0,0,0,10"/>
+
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding UserBookings}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{StaticResource OliveBrush}" BorderThickness="0,0,0,1"
+                                                    Padding="10" Margin="0,0,0,10" CornerRadius="5">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="White"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsPast}" Value="True">
+                                                                <Setter Property="Background" Value="#D0D0D0"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding CeremonyName}" FontSize="14" FontWeight="Bold"
+                                                                   Foreground="{StaticResource TextDarkBrush}" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="{Binding CeremonyType}" FontSize="11" Foreground="#FF808080"/>
+                                                        <TextBlock Text="{Binding StartDatetime, StringFormat={}{0:dd.MM.yyyy HH:mm}}"
+                                                                   FontSize="12" Foreground="{StaticResource TextDarkBrush}" Margin="0,2,0,0"/>
+                                                        <TextBlock Text="{Binding MasterName, StringFormat=Мастер: {0}}"
+                                                                   FontSize="11" Foreground="#FF808080"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                                        <TextBlock Text="{Binding Price, StringFormat={}{0:N2} ₽}"
+                                                                   FontSize="13" FontWeight="Bold"
+                                                                   Foreground="{StaticResource ForPanel}"
+                                                                   HorizontalAlignment="Right"/>
+                                                        <TextBlock Text="{Binding StatusText}"
+                                                                   FontSize="12" FontWeight="Bold"
+                                                                   Foreground="{StaticResource TextDarkBrush}"
+                                                                   HorizontalAlignment="Right"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
             </Grid>
         </Grid>
     </Grid>
