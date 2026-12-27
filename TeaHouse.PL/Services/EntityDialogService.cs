@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using TeaHouse.Domain.Entities;
+using TeaHouse.Interfaces.DTO;
 using TeaHouse.PL.Views;
 
 namespace TeaHouse.PL.Services
@@ -68,7 +69,7 @@ namespace TeaHouse.PL.Services
                         object val = Convert.ChangeType(f.Value, Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType);
                         prop.SetValue(entity, val);
                     }
-                    catch { /* можно показать ошибку, но для простоты пропускаем */ }
+                    catch {}
                 }
                 return true;
             }

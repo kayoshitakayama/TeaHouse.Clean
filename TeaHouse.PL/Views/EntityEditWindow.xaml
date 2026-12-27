@@ -18,7 +18,7 @@
 
                             <!-- Обычное текстовое поле -->
                             <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
-                                     IsEnabled="{Binding IsEditable}"
+                                     IsEnabled="{Binding IsEnabled}"
                                      Height="28"
                                      GotFocus="TextBox_GotFocus"
                                      Visibility="{Binding IsDropdown, Converter={StaticResource InverseBoolToVis}}"/>
@@ -27,6 +27,7 @@
                             <ComboBox ItemsSource="{Binding Options}"
                                       SelectedItem="{Binding SelectedOption, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       DisplayMemberPath="Title"
+                                      IsEnabled="{Binding IsEnabled}"
                                       Height="28"
                                       Visibility="{Binding IsDropdown, Converter={StaticResource BoolToVis}}"/>
 

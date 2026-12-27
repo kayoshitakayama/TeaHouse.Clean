@@ -1,11 +1,13 @@
-﻿using System;
+﻿using Microsoft.Extensions.DependencyInjection;
+using System;
 using System.Configuration;
 using System.Windows;
-using Microsoft.Extensions.DependencyInjection;
+using System.Windows.Navigation;
 using TeaHouse.BLL;
 using TeaHouse.Interfaces;
 using TeaHouse.Interfaces.DTO;
 using TeaHouse.Interfaces.Services;
+using TeaHouse.PL.Services;
 using TeaHouse.PL.ViewModels;
 using TeaHouse.PL.Views;
 
@@ -31,6 +33,7 @@ namespace TeaHouse.PL
 
             services.AddDB(connectionString);
             services.AddBLLServices();
+
 
             // ViewModel'и и окна
             services.AddTransient<ReportViewModel>();

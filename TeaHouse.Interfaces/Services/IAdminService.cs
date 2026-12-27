@@ -25,6 +25,8 @@ namespace TeaHouse.Interfaces.Services
         // значения для выпадающих списков
         List<SelectOptionDto> GetCategoriesForSelect();
         List<SelectOptionDto> GetRolesForSelect();
+        List<SelectOptionDto> GetSalePointsForSelect();
+        List<SelectOptionDto> GetDeliveryTypesForSelect();
 
         // валидация сущности по ключу таблицы; null — ошибок нет
         string ValidateEntity(string tableKey, object entity);

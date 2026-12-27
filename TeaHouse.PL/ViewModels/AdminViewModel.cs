@@ -59,7 +59,12 @@ namespace TeaHouse.PL.ViewModels
         public bool IsTablesVisible
         {
             get => _isTablesVisible;
-            set { _isTablesVisible = value; OnPropertyChanged(); }
+            set
+            {
+                _isTablesVisible = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsReportsVisible));
+            }
         }
 
         public ReportViewModel ReportVM { get; }
@@ -104,8 +109,14 @@ namespace TeaHouse.PL.ViewModels
         public bool IsScheduleVisible
         {
             get => _isScheduleVisible;
-            set { _isScheduleVisible = value; OnPropertyChanged(); }
+            set
+            {
+                _isScheduleVisible = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsReportsVisible));
+            }
         }
+        public bool IsReportsVisible => !IsTablesVisible && !IsScheduleVisible;
 
         private ObservableCollection<EventDayDto> _adminWeek1 = new ObservableCollection<EventDayDto>();
         public ObservableCollection<EventDayDto> AdminWeek1
@@ -202,8 +213,9 @@ namespace TeaHouse.PL.ViewModels
                     StartDatetime = DateTime.Today,
                     SalePointId = 1
                 };
-                var vm = new ScheduleEditViewModel(dto, isNew: true, _adminService);
-                var win = new ScheduleEditWindow { DataContext = vm };
+                var win = new ScheduleEditWindow();
+                var vm = new ScheduleEditViewModel(dto, isNew: true, _adminService, win);
+                win.DataContext = vm;
                 win.ShowDialog();
                 LoadAdminSchedule();
             });
@@ -344,6 +356,10 @@ namespace TeaHouse.PL.ViewModels
                                 val = f.SelectedOption != null && f.SelectedOption.Title == "True";
                             else if (f.PropertyName == "CategoryId")
                                 val = f.SelectedOption != null ? (object)f.SelectedOption.Id : 0;
+                            else if (f.PropertyName == "SalePointId")
+                                val = f.SelectedOption != null ? (object)f.SelectedOption.Id : (int?)null;
+                            else if (f.PropertyName == "DeliveryType")
+                                val = f.SelectedOption != null ? f.SelectedOption.Title : null;
                             else
                                 val = f.SelectedOption != null ? f.SelectedOption.Title : null;
                         }
@@ -391,6 +407,17 @@ namespace TeaHouse.PL.ViewModels
                     }
                 }
 
+                if (entity is Order order)
+                {
+                    var dt = order.DeliveryType ?? "";
+                    bool isPickup = dt == "Самовывоз" || dt == "Pickup";
+
+                    if (isPickup)
+                        order.DeliveryAddress = string.Empty; // очищаем адрес при самовывозе
+                    else
+                        order.SalePointId = null;             // обнуляем точку при доставке
+                }
+
                 if (!parseOk)
                 {
                     // переоткрываем окно с теми же введёнными значениями и подсветкой
@@ -401,7 +428,7 @@ namespace TeaHouse.PL.ViewModels
                 if (error != null)
                 {
                     MessageBox.Show(error, "Ошибка");
-                    // Можно переоткрыть окно, не закрывая его для пользователя:
+                    // переоткрыть окно, не закрывая его для пользователя:
                     continue;
                 }
 
@@ -411,8 +438,8 @@ namespace TeaHouse.PL.ViewModels
 
         private static bool IsSimple(Type t)
         {
-            return t.IsPrimitive || t.IsEnum || t == typeof(string) || t == typeof(decimal) ||
-                   t == typeof(DateTime) || t == typeof(DateTime?);
+            if (Nullable.GetUnderlyingType(t) != null) t = Nullable.GetUnderlyingType(t);
+            return t.IsPrimitive || t.IsEnum || t == typeof(string) || t == typeof(decimal) || t == typeof(DateTime);
         }
 
         private Type GetEntityType(string tableKey)
@@ -443,6 +470,8 @@ namespace TeaHouse.PL.ViewModels
 
             var categoryOptions = _adminService.GetCategoriesForSelect();
             var roleOptions = _adminService.GetRolesForSelect();
+            var salePointOptions = _adminService.GetSalePointsForSelect();
+            var deliveryTypeOptions = _adminService.GetDeliveryTypesForSelect();
 
             foreach (var p in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
             {
@@ -454,8 +483,10 @@ namespace TeaHouse.PL.ViewModels
                     Title = p.Name,
                     PropertyName = p.Name,
                     Value = p.GetValue(entity)?.ToString() ?? "",
-                    IsEditable = p.Name != "Id",
-                    IsRequired = p.Name != "Id" && p.Name != "ImagePath"
+                    IsEditable = p.Name != "Id" && !(type == typeof(Order) && p.Name == "TotalCost"),
+                    IsRequired = p.Name != "Id"
+                                && p.Name != "ImagePath"
+                                && !(type == typeof(Order) && (p.Name == "DeliveryAddress" || p.Name == "SalePointId"))
                 };
 
                 if (p.Name == "IsActive")
@@ -487,8 +518,47 @@ namespace TeaHouse.PL.ViewModels
                     var cur = p.GetValue(entity)?.ToString() ?? "";
                     field.SelectedOption = roleOptions.FirstOrDefault(o => o.Title == cur);
                 }
+                else if (p.Name == "SalePointId")
+                {
+                    field.IsDropdown = true;
+                    field.Options = new ObservableCollection<SelectOptionDto>(salePointOptions);
+
+                    var v = p.GetValue(entity);
+                    int? cur = v == null ? (int?)null : Convert.ToInt32(v);
+                    field.SelectedOption = cur.HasValue
+                        ? salePointOptions.FirstOrDefault(o => o.Id == cur.Value)
+                        : null;
+                }
+                else if (p.Name == "DeliveryType")
+                {
+                    field.IsDropdown = true;
+                    field.Options = new ObservableCollection<SelectOptionDto>(deliveryTypeOptions);
+
+                    var cur = p.GetValue(entity)?.ToString() ?? "";
+                    // если в БД "Pickup"/"Delivery", а в списке "Самовывоз"/"Доставка" — сопоставить
+                    if (cur == "Pickup") cur = "Самовывоз";
+                    else if (cur == "Delivery") cur = "Доставка";
+
+                    field.SelectedOption = deliveryTypeOptions.FirstOrDefault(o => o.Title == cur);
+                }
 
                 fields.Add(field);
+            }
+
+            if (type == typeof(Order))
+            {
+                var deliveryTypeField = fields.FirstOrDefault(x => x.PropertyName == "DeliveryType");
+                bool isDelivery = deliveryTypeField?.SelectedOption?.Title == "Доставка"
+                               || deliveryTypeField?.SelectedOption?.Title == "Delivery";
+
+                foreach (var f in fields)
+                {
+                    if (f.PropertyName == "DeliveryAddress")
+                        f.IsEnabled = isDelivery;
+
+                    if (f.PropertyName == "SalePointId")
+                        f.IsEnabled = !isDelivery;
+                }
             }
 
             return fields;

@@ -15,7 +15,7 @@ namespace TeaHouse.PL.ViewModels
 
         public CeremonyScheduleEditDto Schedule { get; }
         public bool IsNew { get; }
-
+        private readonly Window _window;
         public ObservableCollection<SelectOptionDto> Ceremonies { get; }
         public ObservableCollection<SelectOptionDto> Masters { get; }
         public ObservableCollection<SelectOptionDto> Statuses { get; }
@@ -26,13 +26,22 @@ namespace TeaHouse.PL.ViewModels
         public DateTime? SelectedDate { get; set; }
         public string MaxParticipantsText { get; set; }
 
+        public ObservableCollection<string> Hours { get; } =
+            new ObservableCollection<string>(Enumerable.Range(0, 24).Select(h => h.ToString("00")));
+
+        public ObservableCollection<string> Minutes { get; } =
+            new ObservableCollection<string>(Enumerable.Range(0, 60).Select(m => m.ToString("00")));
+
+        public string SelectedHour { get; set; }
+        public string SelectedMinute { get; set; }
         public ICommand SaveCommand { get; }
 
-        public ScheduleEditViewModel(CeremonyScheduleEditDto dto, bool isNew, IAdminService adminService)
+        public ScheduleEditViewModel(CeremonyScheduleEditDto dto, bool isNew, IAdminService adminService, Window window)
         {
             Schedule = dto;
             IsNew = isNew;
             _adminService = adminService;
+            _window = window;
 
             Ceremonies = new ObservableCollection<SelectOptionDto>(_adminService.GetCeremoniesForSelect());
             Masters = new ObservableCollection<SelectOptionDto>(_adminService.GetMastersForSelect());
@@ -42,6 +51,10 @@ namespace TeaHouse.PL.ViewModels
             SelectedMaster = Masters.FirstOrDefault(m => m.Id == dto.MasterId);
             SelectedStatus = Statuses.FirstOrDefault(s => s.Title == dto.Status) ?? Statuses.FirstOrDefault();
             SelectedDate = dto.StartDatetime == default(DateTime) ? DateTime.Today : dto.StartDatetime;
+            var start = dto.StartDatetime == default(DateTime) ? DateTime.Now : dto.StartDatetime;
+            SelectedDate = start.Date;
+            SelectedHour = start.Hour.ToString("00");
+            SelectedMinute = start.Minute.ToString("00");
             MaxParticipantsText = dto.MaxParticipants.ToString();
 
             SaveCommand = new RelayCommand(_ => Save());
@@ -54,7 +67,12 @@ namespace TeaHouse.PL.ViewModels
                 Schedule.CeremonyId = SelectedCeremony != null ? SelectedCeremony.Id : 0;
                 Schedule.MasterId = SelectedMaster != null ? SelectedMaster.Id : 0;
                 Schedule.Status = SelectedStatus != null ? SelectedStatus.Title : null;
-                Schedule.StartDatetime = SelectedDate ?? DateTime.Now;
+                var date = SelectedDate ?? DateTime.Today;
+                int hour = 0, minute = 0;
+                int.TryParse(SelectedHour, out hour);
+                int.TryParse(SelectedMinute, out minute);
+
+                Schedule.StartDatetime = new DateTime(date.Year, date.Month, date.Day, hour, minute, 0);
                 int max;
                 if (!int.TryParse(MaxParticipantsText, out max) || max <= 0)
                     throw new Exception("Некорректное максимальное число участников");
@@ -66,6 +84,7 @@ namespace TeaHouse.PL.ViewModels
                     _adminService.UpdateSchedule(Schedule);
 
                 MessageBox.Show("Сохранено", "Успех");
+                if (_window != null) _window.DialogResult = true;
             }
             catch (Exception ex)
             {

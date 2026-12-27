@@ -56,13 +56,16 @@ namespace TeaHouse.PL
             }
         }
 
-        // вход как клиент (демо)
+        // вход как клиент 
         private void BtnLoginClient_Click(object sender, RoutedEventArgs e)
         {
             var loginWindow = new LoginWindow(_userService, isAdmin: false);
             if (loginWindow.ShowDialog() == true)
             {
-                MessageBox.Show($"Вы вошли как {loginWindow.AuthenticatedUser.FullName}");
+                var newVm = _mainVmFactory(loginWindow.AuthenticatedUser);
+                var newMain = _mainWindowFactory(newVm);
+                newMain.Show();
+                this.Close();
             }
         }
 

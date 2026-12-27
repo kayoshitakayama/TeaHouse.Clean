@@ -13,5 +13,7 @@ namespace TeaHouse.Interfaces.Services
 
         // обновить профиль пользователя
         void UpdateProfile(int userId, string fullName, string phone);
+        // регистрация нового клиента; возвращает созданного пользователя
+        UserDto Register(string fullName, string phone, string password);
     }
 }

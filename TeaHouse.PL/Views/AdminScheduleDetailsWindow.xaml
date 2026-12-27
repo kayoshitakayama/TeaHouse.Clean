@@ -9,9 +9,6 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <Button Content="✖" HorizontalAlignment="Right" VerticalAlignment="Top"
-                Width="30" Height="30" Background="Transparent" BorderThickness="0"
-                FontSize="18" Foreground="{StaticResource TextDarkBrush}" Click="BtnClose_Click"/>
         <StackPanel Grid.Row="1" Margin="0,30,0,0">
             <TextBlock Text="{Binding Event.CeremonyName}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}"/>
             <TextBlock Text="{Binding Event.CeremonyType, StringFormat=Тип: {0}}" FontSize="14" Foreground="Gray"/>
@@ -19,6 +16,27 @@
             <TextBlock Text="{Binding Event.MasterName, StringFormat=Мастер: {0}}" FontSize="16"/>
             <TextBlock Text="{Binding Event.MaxParticipants, StringFormat=Максимум: {0}}" FontSize="16"/>
             <TextBlock Text="{Binding Event.CurrentParticipants, StringFormat=Записано: {0}}" FontSize="16"/>
+            <TextBlock Text="Записи на это расписание:" FontSize="16" FontWeight="Bold"
+                       Margin="0,15,0,5" Foreground="{StaticResource TextDarkBrush}"/>
+            <ScrollViewer Height="100" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Event.Bookings}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White" Padding="6" Margin="0,0,0,4" CornerRadius="4"
+                        BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
+                                <TextBlock>
+                        <Run Text="Бронь №"/>
+                        <Run Text="{Binding Id}"/>
+                        <Run Text=", пользователь "/>
+                        <Run Text="{Binding UserId}"/>
+                        <Run Text=", статус: "/>
+                        <Run Text="{Binding Status}"/>
+                                </TextBlock>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
             <TextBlock Text="{Binding Event.Status, StringFormat=Статус: {0}}" FontSize="16"/>
 
             <StackPanel Orientation="Horizontal" Margin="0,20,0,0">

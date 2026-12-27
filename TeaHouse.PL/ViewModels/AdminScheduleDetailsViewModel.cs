@@ -31,30 +31,36 @@ namespace TeaHouse.PL.ViewModels
             {
                 Id = Event.ScheduleId,
                 CeremonyId = Event.CeremonyId,
-                SalePointId = 1,
-                MasterId = 0,
+                SalePointId = Event.SalePointId,
+                MasterId = Event.MasterId,
                 StartDatetime = Event.StartDatetime,
                 MaxParticipants = Event.MaxParticipants,
                 CurrentParticipants = Event.CurrentParticipants,
                 Status = Event.Status
             };
-            var vm = new ScheduleEditViewModel(dto, isNew: false, _adminService);
-            var win = new ScheduleEditWindow { DataContext = vm };
+            var win = new ScheduleEditWindow();
+            var vm = new ScheduleEditViewModel(dto, isNew: false, _adminService, win);
+            win.DataContext = vm;
             win.ShowDialog();
         }
 
         private void Delete()
         {
-            if (MessageBox.Show("Удалить запись?", "Подтверждение", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show("Удалить запись?", "Подтверждение",
+                MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+
             try
             {
                 _adminService.DeleteSchedule(Event.ScheduleId);
                 MessageBox.Show("Удалено", "Готово");
+                CloseRequested?.Invoke(); // закрываем окно деталей
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message, "Ошибка");
             }
         }
+
+        public event Action CloseRequested;
     }
 }

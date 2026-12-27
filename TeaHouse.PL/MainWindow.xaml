@@ -28,7 +28,16 @@
         </Grid.ColumnDefinitions>
 
         <StackPanel Grid.Column="0" Background="{StaticResource ForPanel}">
-            <TextBlock Text="Тихий сад" FontSize="32" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" HorizontalAlignment="Center" Margin="0,30,0,40"/>
+            <TextBlock Text="Тихий сад"
+                       FontSize="32"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TextLightMain}"
+                       HorizontalAlignment="Center"
+                       Margin="0,30,0,40">
+                <TextBlock.Effect>
+                    <DropShadowEffect Color="#65743A" ShadowDepth="5" BlurRadius="5" Opacity="500"/>
+                </TextBlock.Effect>
+            </TextBlock>
             <Button Content="Товары" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowCatalogCommand}"/>
             <Button Content="Мероприятия" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowEventsCommand}"/>
             <Button Content="Корзина" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowCartCommand}"/>
@@ -50,7 +59,11 @@
                            FontWeight="SemiBold"
                            HorizontalAlignment="Center"
                            Margin="0,0,0,15"
-                           Foreground="{StaticResource TextLightMain}"/>
+                           Foreground="{StaticResource TextLightMain}">
+                    <TextBlock.Effect>
+                        <DropShadowEffect Color="#65743A" ShadowDepth="5" BlurRadius="5" Opacity="500"/>
+                    </TextBlock.Effect>
+                </TextBlock>
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
                     <ComboBox Width="200" Height="30" ItemsSource="{Binding Categories}" 
                               SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Name" Background="{StaticResource TextLightMain}"/>
@@ -145,7 +158,11 @@
                 <TextBlock Grid.Row="0" Text="Мероприятия"
                FontFamily="Verdana" FontSize="30" FontWeight="SemiBold"
                HorizontalAlignment="Center" Foreground="{StaticResource TextLightMain}"
-               Margin="0,0,0,5"/>
+               Margin="0,0,0,5">
+                    <TextBlock.Effect>
+                        <DropShadowEffect Color="#65743A" ShadowDepth="5" BlurRadius="5" Opacity="500"/>
+                    </TextBlock.Effect>
+                </TextBlock>
 
                 <Border Grid.Row="1" Background="{StaticResource TextLightMain}" Padding="10" CornerRadius="6"
             Margin="0,0,0,15" BorderBrush="{StaticResource OliveBrush}" BorderThickness="1">
@@ -295,7 +312,11 @@
                            FontWeight="SemiBold"
                            HorizontalAlignment="Center"
                            Margin="0,0,0,15"
-                           Foreground="{StaticResource TextLightMain}"/>
+                           Foreground="{StaticResource TextLightMain}">
+                    <TextBlock.Effect>
+                        <DropShadowEffect Color="#65743A" ShadowDepth="5" BlurRadius="5" Opacity="500"/>
+                    </TextBlock.Effect>
+                </TextBlock>
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding Cart}">
                         <ItemsControl.ItemTemplate>
@@ -395,7 +416,11 @@
                 <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,15">
                     <TextBlock Text="{Binding ProfileFullName}"
                    FontFamily="Verdana" FontSize="30" FontWeight="SemiBold"
-                   Foreground="{StaticResource TextLightMain}" VerticalAlignment="Center"/>
+                   Foreground="{StaticResource TextLightMain}" VerticalAlignment="Center">
+                        <TextBlock.Effect>
+                            <DropShadowEffect Color="#65743A" ShadowDepth="5" BlurRadius="5" Opacity="500"/>
+                        </TextBlock.Effect>
+                    </TextBlock>
                     <Button Content="✎"
                 Width="35" Height="35" Margin="10,0,0,0"
                 Background="{StaticResource TextLightMain}"
@@ -453,7 +478,8 @@
                             </Grid.RowDefinitions>
 
                             <TextBlock Text="Заказы" FontSize="24" FontWeight="Bold"
-                                       Foreground="{StaticResource ForPanel}" Margin="0,0,0,10"/>
+                                       Foreground="{StaticResource ForPanel}" Margin="0,0,0,10">
+                            </TextBlock>
 
                             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
                                 <TextBlock Text="Период:" VerticalAlignment="Center" FontSize="14"
@@ -506,7 +532,8 @@
                             </Grid.RowDefinitions>
 
                             <TextBlock Text="Записи на мероприятия" FontSize="24" FontWeight="Bold"
-                                       Foreground="{StaticResource ForPanel}" Margin="0,0,0,10"/>
+                                       Foreground="{StaticResource ForPanel}" Margin="0,0,0,10">
+                            </TextBlock>
 
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                                 <ItemsControl ItemsSource="{Binding UserBookings}">

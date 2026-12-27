@@ -305,6 +305,7 @@ namespace TeaHouse.PL.ViewModels
                 }
                 catch (Exception ex)
                 {
+
                     MessageBox.Show(ex.Message, "Ошибка");
                 }
             }, _ => IsEditingProfile);
@@ -338,6 +339,7 @@ namespace TeaHouse.PL.ViewModels
                     var vm = new EventDetailsViewModel(item, _ceremonyService, CurrentUser);
                     var win = new Views.EventDetailsWindow { DataContext = vm };
                     win.ShowDialog();
+                    if (IsProfileVisible) LoadProfileData();
                 }
             });
 

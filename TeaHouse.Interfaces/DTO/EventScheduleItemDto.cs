@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace TeaHouse.Interfaces.DTO
 {
@@ -23,7 +24,12 @@ namespace TeaHouse.Interfaces.DTO
         public string MasterName { get; set; }
         public string SalePointAddress { get; set; }
 
-        // вычесляется в BLL/VM: true, если дата уже прошла
+        public int MasterId { get; set; }
+        public int SalePointId { get; set; }
+
+        // true, если дата уже прошла
         public bool IsPast { get; set; }
+
+        public List<BookingDto> Bookings { get; set; } = new List<BookingDto>();
     }
 }

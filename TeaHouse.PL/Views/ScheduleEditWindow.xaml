@@ -6,10 +6,17 @@
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <!-- Дата -->
             <RowDefinition Height="Auto"/>
+            <!-- Время -->
             <RowDefinition Height="Auto"/>
+            <!-- Мероприятие -->
             <RowDefinition Height="Auto"/>
+            <!-- Мастер -->
             <RowDefinition Height="Auto"/>
+            <!-- Макс. участников -->
+            <RowDefinition Height="Auto"/>
+            <!-- Статус -->
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -21,29 +28,40 @@
         <TextBlock Text="Дата:" VerticalAlignment="Center"/>
         <DatePicker Grid.Column="1" Margin="0,5" SelectedDate="{Binding SelectedDate, UpdateSourceTrigger=PropertyChanged}"/>
 
-        <TextBlock Grid.Row="1" Text="Мероприятие:" VerticalAlignment="Center"/>
-        <ComboBox Grid.Row="1" Grid.Column="1" Margin="0,5"
+        <TextBlock Grid.Row="1" Text="Время:" VerticalAlignment="Center"/>
+        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,5">
+            <ComboBox Width="70" Height="28"
+              ItemsSource="{Binding Hours}"
+              SelectedItem="{Binding SelectedHour, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0"/>
+            <ComboBox Width="70" Height="28"
+              ItemsSource="{Binding Minutes}"
+              SelectedItem="{Binding SelectedMinute, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        </StackPanel>
+
+        <TextBlock Grid.Row="2" Text="Мероприятие:" VerticalAlignment="Center"/>
+        <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,5"
                   ItemsSource="{Binding Ceremonies}"
                   SelectedItem="{Binding SelectedCeremony}"
                   DisplayMemberPath="Title"/>
 
-        <TextBlock Grid.Row="2" Text="Мастер:" VerticalAlignment="Center"/>
-        <ComboBox Grid.Row="2" Grid.Column="1" Margin="0,5"
+        <TextBlock Grid.Row="3" Text="Мастер:" VerticalAlignment="Center"/>
+        <ComboBox Grid.Row="3" Grid.Column="1" Margin="0,5"
                   ItemsSource="{Binding Masters}"
                   SelectedItem="{Binding SelectedMaster}"
                   DisplayMemberPath="Title"/>
 
-        <TextBlock Grid.Row="3" Text="Макс. участников:" VerticalAlignment="Center"/>
-        <TextBox Grid.Row="3" Grid.Column="1" Margin="0,5"
+        <TextBlock Grid.Row="4" Text="Макс. участников:" VerticalAlignment="Center"/>
+        <TextBox Grid.Row="4" Grid.Column="1" Margin="0,5"
                  Text="{Binding MaxParticipantsText, UpdateSourceTrigger=PropertyChanged}"/>
 
-        <TextBlock Grid.Row="4" Text="Статус:" VerticalAlignment="Center"/>
-        <ComboBox Grid.Row="4" Grid.Column="1" Margin="0,5"
+        <TextBlock Grid.Row="5" Text="Статус:" VerticalAlignment="Center"/>
+        <ComboBox Grid.Row="5" Grid.Column="1" Margin="0,5"
                   ItemsSource="{Binding Statuses}"
                   SelectedItem="{Binding SelectedStatus}"
                   DisplayMemberPath="Title"/>
 
-        <StackPanel Grid.Row="6" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
+        <StackPanel Grid.Row="7" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="Сохранить" Width="110" Margin="0,0,10,0" Command="{Binding SaveCommand}"/>
             <Button Content="Отмена" Width="90" IsCancel="True"/>
         </StackPanel>

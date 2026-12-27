@@ -62,6 +62,8 @@ namespace TeaHouse.BLL.Services
                                 StartDatetime = s.StartDatetime,
                                 MaxParticipants = s.MaxParticipants,
                                 CurrentParticipants = s.CurrentParticipants,
+                                MasterId = s.MasterId,
+                                SalePointId = s.SalePointId,
                                 MasterName = masterName,
                                 SalePointAddress = address,
                                 IsPast = day < DateTime.Today || s.StartDatetime < DateTime.Now

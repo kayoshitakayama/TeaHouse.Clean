@@ -41,6 +41,11 @@ namespace TeaHouse.PL.ViewModels
 
         private void Book()
         {
+            var paymentWindow = new Views.PaymentWindow();
+            paymentWindow.ShowDialog();
+
+            if (!paymentWindow.IsPaid) return;
+
             try
             {
                 _ceremonyService.BookSchedule(_currentUser.Id, Event.ScheduleId);

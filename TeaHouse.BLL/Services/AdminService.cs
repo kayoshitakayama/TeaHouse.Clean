@@ -161,6 +161,23 @@ namespace TeaHouse.BLL.Services
     };
         }
 
+        public List<SelectOptionDto> GetSalePointsForSelect()
+        {
+            return _uow.SalePoints.GetAll()
+                .Where(p => p.IsActive)
+                .Select(p => new SelectOptionDto { Id = p.Id, Title = p.Address })
+                .ToList();
+        }
+
+        public List<SelectOptionDto> GetDeliveryTypesForSelect()
+        {
+            return new List<SelectOptionDto>
+    {
+        new SelectOptionDto { Id = 0, Title = "Самовывоз" },
+        new SelectOptionDto { Id = 1, Title = "Доставка" }
+    };
+        }
+
         // валидация перед сохранением; возвращает текст ошибки или null
         public string ValidateEntity(string tableKey, object entity)
         {
@@ -234,16 +251,29 @@ namespace TeaHouse.BLL.Services
                         var o = (Order)entity;
                         if (o.UserId <= 0) return "Укажите пользователя";
                         if (o.TotalCost < 0) return "Стоимость заказа не может быть отрицательной";
-                        return null;
-                    }
 
-                case "orderItems":
-                    {
-                        var oi = (OrderItem)entity;
-                        if (oi.OrderId <= 0) return "Укажите заказ";
-                        if (oi.ProductId <= 0) return "Укажите товар";
-                        if (oi.Quantity <= 0) return "Количество должно быть больше нуля";
-                        if (oi.Price < 0) return "Цена не может быть отрицательной";
+                        var dt = o.DeliveryType ?? "";
+                        bool isPickup = dt == "Pickup" || dt == "Самовывоз";
+                        bool isDelivery = dt == "Delivery" || dt == "Доставка";
+
+                        if (!isPickup && !isDelivery)
+                            return "Укажите тип доставки";
+
+                        if (isPickup)
+                        {
+                            if (!o.SalePointId.HasValue || o.SalePointId.Value <= 0)
+                                return "Для самовывоза выберите точку продаж";
+                            if (!string.IsNullOrWhiteSpace(o.DeliveryAddress))
+                                return "Для самовывоза адрес доставки должен быть пустым";
+                        }
+                        else
+                        {
+                            if (o.SalePointId.HasValue && o.SalePointId.Value > 0)
+                                return "Для доставки точка продаж должна быть пустой";
+                            if (string.IsNullOrWhiteSpace(o.DeliveryAddress))
+                                return "Для доставки укажите адрес";
+                        }
+
                         return null;
                     }
 
@@ -389,9 +419,21 @@ namespace TeaHouse.BLL.Services
                                 StartDatetime = s.StartDatetime,
                                 MaxParticipants = s.MaxParticipants,
                                 CurrentParticipants = s.CurrentParticipants,
+                                MasterId = s.MasterId,
+                                SalePointId = s.SalePointId,
                                 MasterName = masterName,
                                 SalePointAddress = address,
-                                IsPast = day < DateTime.Today || s.StartDatetime < DateTime.Now
+                                IsPast = day < DateTime.Today || s.StartDatetime < DateTime.Now,
+                                Bookings = _uow.Bookings.GetByScheduleId(s.Id)
+                                    .Select(b => new BookingDto
+                                    {
+                                        Id = b.Id,
+                                        UserId = b.UserId,
+                                        ScheduleId = b.ScheduleId,
+                                        BookingType = b.BookingType,
+                                        Status = b.Status,
+                                        CreatedAt = b.CreatedAt
+                                    }).ToList()
                             };
                         }).ToList()
                 };

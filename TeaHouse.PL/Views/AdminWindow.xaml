@@ -20,9 +20,16 @@
 
         <!-- Боковая панель -->
         <StackPanel Grid.Column="0" Background="{StaticResource ForPanel}">
-            <TextBlock Text="Тихий сад" FontSize="32" FontWeight="Bold"
-                       Foreground="{StaticResource TextDarkBrush}"
-                       HorizontalAlignment="Center" Margin="0,30,0,40"/>
+            <TextBlock Text="Тихий сад"
+                       FontSize="32"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TextLightMain}"
+                       HorizontalAlignment="Center"
+                       Margin="0,30,0,40">
+                <TextBlock.Effect>
+                    <DropShadowEffect Color="#65743A" ShadowDepth="5" BlurRadius="5" Opacity="500"/>
+                </TextBlock.Effect>
+            </TextBlock>
             <Button Content="Просмотр таблиц" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowTablesCommand}"/>
             <Button Content="Просмотр отчётов" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowReportsCommand}"/>
             <Button Content="Составление расписания" Style="{StaticResource NavButtonStyle}" Command="{Binding ShowScheduleCommand}"/>
@@ -44,7 +51,11 @@
                 <!-- Выбор таблицы -->
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
                     <TextBlock Text="Выберите таблицу:" FontSize="32" FontWeight="SemiBold"
-                               VerticalAlignment="Center" Foreground="{StaticResource TextLightMain}"/>
+                               VerticalAlignment="Center" Foreground="{StaticResource TextLightMain}">
+                        <TextBlock.Effect>
+                            <DropShadowEffect Color="#65743A" ShadowDepth="5" BlurRadius="5" Opacity="500"/>
+                        </TextBlock.Effect>
+                    </TextBlock>
                     <ComboBox Width="200" Height="30" Margin="15,0,0,0"
                               ItemsSource="{Binding Tables}"
                               SelectedItem="{Binding SelectedTable}"
@@ -56,7 +67,11 @@
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15"
                             Visibility="{Binding IsPeriodVisible, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="Укажите период:" VerticalAlignment="Center" FontSize="16"
-                               FontWeight="Bold" Foreground="{StaticResource TextLightMain}"/>
+                               FontWeight="Bold" Foreground="{StaticResource TextLightMain}">
+                        <TextBlock.Effect>
+                            <DropShadowEffect Color="#65743A" ShadowDepth="5" BlurRadius="5" Opacity="500"/>
+                        </TextBlock.Effect>
+                    </TextBlock>
                     <DatePicker Width="120" Height="30" Margin="10,0,0,0"
                                 SelectedDate="{Binding DateFrom, UpdateSourceTrigger=PropertyChanged}"/>
                     <TextBlock Text="–" VerticalAlignment="Center" Margin="5,0"/>
@@ -92,14 +107,18 @@
             </Grid>
 
             <!-- Панель отчётов -->
-            <Grid Visibility="{Binding IsTablesVisible, Converter={StaticResource InverseBoolToVis}}">
+            <Grid Visibility="{Binding IsReportsVisible, Converter={StaticResource BoolToVis}}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Text="Просмотр отчётов" FontSize="32" FontWeight="SemiBold"
-                           Foreground="{StaticResource TextLightMain}" Margin="0,0,0,15"/>
+                           Foreground="{StaticResource TextLightMain}" Margin="0,0,0,15">
+                    <TextBlock.Effect>
+                        <DropShadowEffect Color="#65743A" ShadowDepth="5" BlurRadius="5" Opacity="500"/>
+                    </TextBlock.Effect>
+                </TextBlock>
 
                 <ContentControl Grid.Row="1" Content="{Binding ReportVM}">
                     <ContentControl.Resources>
@@ -119,10 +138,14 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Text="Составление расписания" FontSize="32" FontWeight="SemiBold"
-               HorizontalAlignment="Center" Foreground="{StaticResource TextLightMain}" Margin="0,0,0,10"/>
+               HorizontalAlignment="Center" Foreground="{StaticResource TextLightMain}" Margin="0,0,0,10">
+                    <TextBlock.Effect>
+                        <DropShadowEffect Color="#65743A" ShadowDepth="5" BlurRadius="5" Opacity="500"/>
+                    </TextBlock.Effect>
+                </TextBlock>
 
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
-                    <Button Content="Добавить" Width="110" Height="35" Command="{Binding AddCommand}" IsEnabled="{Binding IsCrudEnabled}"/>
+                    <Button Content="Добавить" Width="110" Height="35" Command="{Binding AddScheduleCommand}"/>
                 </StackPanel>
 
                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">

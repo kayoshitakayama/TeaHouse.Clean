@@ -52,6 +52,7 @@
     <Compile Include="DTO\EditProductDto.cs" />
     <Compile Include="DTO\EventDayDto.cs" />
     <Compile Include="DTO\EventScheduleItemDto.cs" />
+    <Compile Include="DTO\FieldItem.cs" />
     <Compile Include="DTO\MasterDto.cs" />
     <Compile Include="DTO\OrderCreateDto.cs" />
     <Compile Include="DTO\OrderDto.cs" />
@@ -80,6 +81,7 @@
     <Compile Include="Repositories\IRepository.cs" />
     <Compile Include="Repositories\IUserRepository.cs" />
     <Compile Include="Services\IAdminService.cs" />
+    <Compile Include="Services\ICartService.cs" />
     <Compile Include="Services\ICategoryService.cs" />
     <Compile Include="Services\ICeremonyService.cs" />
     <Compile Include="Services\IOrderService.cs" />
